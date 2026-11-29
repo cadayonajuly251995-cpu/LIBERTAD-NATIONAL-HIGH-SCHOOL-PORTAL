@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Carousel images and captions are managed by the developer in this file.
   // Add approved images to the repository and update these entries to use them.
   const starterSlides = [
-    { image: 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1200&q=80', caption: 'A welcoming place to learn and grow' },
+    { image: 'https://depedph-my.sharepoint.com/my?id=%2Fpersonal%2Fjoey%5Fcadayona%5Fdeped%5Fgov%5Fph%2FDocuments%2FLibertad%20NHS%20School%20Administration%2FCarousel&viewid=b7e86598%2D8abd%2D46d4%2D818f%2D634d375f5dcb&ga=1', caption: 'A welcoming place to learn and grow' },
     { image: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=80', caption: 'Learning together at Libertad National High School' },
     { image: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1200&q=80', caption: 'Building a bright future through education' }
   ];
