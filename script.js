@@ -70,19 +70,28 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function loadDriveSlides(folderKey) {
-    // The unique refresh value prevents an intermediary from reusing an old folder listing or image response.
     const refresh = Date.now();
     const list = await appsScriptRequest({ folder: folderKey, action: 'list', refresh });
     const files = (list.files || []).filter(file => file.id && file.name);
 
     return Promise.all(files.map(async file => {
-      const image = await appsScriptRequest({ folder: folderKey, action: 'image', id: file.id, refresh });
       const caption = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
-      return {
-        id: file.id,
-        image: `data:${image.mimeType};base64,${image.data}`,
-        caption: caption || 'School image'
-      };
+
+      try {
+        const image = await appsScriptRequest({ folder: folderKey, action: 'image', id: file.id, refresh });
+        return {
+          id: file.id,
+          image: `data:${image.mimeType};base64,${image.data}`,
+          caption: caption || 'School image'
+        };
+      } catch (error) {
+        // A public Drive thumbnail is a direct fallback for image-endpoint failures.
+        return {
+          id: file.id,
+          image: `https://drive.google.com/thumbnail?id=${encodeURIComponent(file.id)}&sz=w1600`,
+          caption: caption || 'School image'
+        };
+      }
     }));
   }
 
@@ -106,13 +115,14 @@ document.addEventListener('DOMContentLoaded', () => {
           <button type="button" data-action="next" aria-label="Next image">Next →</button>
         </div>
       </div>
-      <p class="site-carousel__note">Images rotate automatically. Drive folder changes are checked every minute.</p>
+      <p class="site-carousel__note">Loading images from Google Drive…</p>
     `;
     insertBefore.parentNode.insertBefore(carousel, insertBefore);
 
     const image = carousel.querySelector('.site-carousel__image');
     const caption = carousel.querySelector('.site-carousel__caption');
     const position = carousel.querySelector('.site-carousel__position');
+    const note = carousel.querySelector('.site-carousel__note');
     let slides = [];
     let current = 0;
     let refreshInProgress = false;
@@ -135,11 +145,15 @@ document.addEventListener('DOMContentLoaded', () => {
           const currentId = slides[current]?.id;
           slides = driveSlides;
           const sameSlide = slides.findIndex(slide => slide.id === currentId);
-          current = sameSlide >= 0 ? sameSlide : Math.min(current, slides.length - 1);
+          current = sameSlide >= 0 ? sameSlide : 0;
           render();
+          note.textContent = 'Images rotate automatically. Drive folder changes are checked every minute.';
+        } else {
+          note.textContent = 'No images found in this Drive folder. Upload an image directly inside the folder.';
         }
-      } catch {
-        // Keep the last successfully loaded images, or the fallback images, when Drive is unavailable.
+      } catch (error) {
+        console.error(`[${title}] Drive carousel error:`, error);
+        note.textContent = `Could not load Drive images: ${error.message}`;
       } finally {
         refreshInProgress = false;
       }
@@ -153,7 +167,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    render();
+    image.addEventListener('error', () => {
+      note.textContent = 'The image could not be opened. Make sure the Drive file is public or shared with anyone with the link.';
+    });
+
     refreshSlides();
 
     const slideInterval = window.setInterval(() => {
