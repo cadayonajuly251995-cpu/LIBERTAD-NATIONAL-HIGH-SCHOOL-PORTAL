@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Set this to the deployed Google Apps Script web app URL (ending in /exec).
   // The endpoint is a proxy that runs as the developer and reads the private Drive folders.
-  const DRIVE_CAROUSEL_API_URL = 'PASTE_DEPLOYED_APPS_SCRIPT_WEB_APP_URL_HERE';
+  const DRIVE_CAROUSEL_API_URL = 'https://script.google.com/macros/s/AKfycbzZUcUuwyRKGbjr5WnZSvBWE4I3nFkGX5FPxbymIqr7yrRV5Pvi4_OPmKJiDBrti5VN/exec';
 
   const style = document.createElement('style');
   style.textContent = `
