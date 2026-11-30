@@ -19,11 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const DRIVE_API_URL = 'https://script.google.com/macros/s/AKfycbxv4VqPCJi37rNBnKBN2ngh2vNV1Y78rPREKVHVWElmBxST5Atk2V2MCQ0IAJxuEJ7O/exec';
   const DRIVE_REFRESH_MS = 60 * 1000;
-  const fallbackSlides = [
-    { image: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=80', caption: 'A welcoming place to learn and grow' },
-    { image: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1200&q=80', caption: 'Building a bright future through education' }
-  ];
-
+  
   const style = document.createElement('style');
   style.textContent = `
     .site-carousel { margin: 22px 0 28px; overflow: hidden; border-radius: 12px; background: #082a56; color: #fff; box-shadow: 0 8px 24px rgba(8,42,86,.16); }
