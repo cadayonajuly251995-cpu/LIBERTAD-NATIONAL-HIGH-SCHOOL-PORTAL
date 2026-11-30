@@ -3,8 +3,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const nav = document.querySelector('.nav-links');
 
   toggle?.addEventListener('click', () => {
-    const open = nav.classList.toggle('open');
-    toggle.setAttribute('aria-expanded', String(open));
+    const open = nav?.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', String(Boolean(open)));
   });
 
   nav?.querySelectorAll('a').forEach(link => {
@@ -17,11 +17,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
 
-  // Carousel images and captions are managed by the developer in this file.
-  // Add approved images to the repository and update these entries to use them.
-  const starterSlides = [
-    { image: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=8', caption: 'A welcoming place to learn and grow' },
-    { image: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=80', caption: 'Learning together at Libertad National High School' },
+  const DRIVE_API_URL = 'https://script.google.com/macros/s/AKfycbxv4VqPCJi37rNBnKBN2ngh2vNV1Y78rPREKVHVWElmBxST5Atk2V2MCQ0IAJxuEJ7O/exec';
+
+  const fallbackSlides = [
+    { image: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=80', caption: 'A welcoming place to learn and grow' },
     { image: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1200&q=80', caption: 'Building a bright future through education' }
   ];
 
@@ -40,10 +39,58 @@ document.addEventListener('DOMContentLoaded', () => {
   `;
   document.head.append(style);
 
-  function makeCarousel({ id, title, insertBefore }) {
+  let callbackCounter = 0;
+
+  function appsScriptRequest(params) {
+    return new Promise((resolve, reject) => {
+      const callbackName = `__carouselCallback_${Date.now()}_${callbackCounter += 1}`;
+      const script = document.createElement('script');
+      const timeout = window.setTimeout(() => {
+        cleanup();
+        reject(new Error('The image service timed out.'));
+      }, 15000);
+
+      function cleanup() {
+        window.clearTimeout(timeout);
+        delete window[callbackName];
+        script.remove();
+      }
+
+      window[callbackName] = result => {
+        cleanup();
+        if (result?.ok) resolve(result);
+        else reject(new Error(result?.error || 'The image service returned an error.'));
+      };
+
+      const query = new URLSearchParams({
+        ...params,
+        callback: callbackName
+      });
+      script.src = `${DRIVE_API_URL}?${query.toString()}`;
+      script.onerror = () => {
+        cleanup();
+        reject(new Error('Could not connect to the image service.'));
+      };
+      document.body.append(script);
+    });
+  }
+
+  async function loadDriveSlides(folderKey) {
+    const list = await appsScriptRequest({ folder: folderKey, action: 'list' });
+
+    return Promise.all((list.files || []).map(async file => {
+      const image = await appsScriptRequest({ folder: folderKey, action: 'image', id: file.id });
+      const caption = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
+      return {
+        image: `data:${image.mimeType};base64,${image.data}`,
+        caption: caption || 'School image'
+      };
+    }));
+  }
+
+  function makeCarousel({ id, title, insertBefore, folderKey }) {
     if (!insertBefore || document.getElementById(id)) return;
 
-    const slides = starterSlides.map(slide => ({ ...slide }));
     const carousel = document.createElement('section');
     carousel.className = 'site-carousel';
     carousel.id = id;
@@ -60,16 +107,19 @@ document.addEventListener('DOMContentLoaded', () => {
           <button type="button" data-action="next" aria-label="Next image">Next →</button>
         </div>
       </div>
-      <p class="site-carousel__note">Images are managed by the site developer and rotate automatically.</p>
+      <p class="site-carousel__note">Images rotate automatically and are managed in Google Drive.</p>
     `;
     insertBefore.parentNode.insertBefore(carousel, insertBefore);
 
     const image = carousel.querySelector('.site-carousel__image');
     const caption = carousel.querySelector('.site-carousel__caption');
     const position = carousel.querySelector('.site-carousel__position');
+    let slides = fallbackSlides.map(slide => ({ ...slide }));
     let current = 0;
+    let intervalId = null;
 
     function render() {
+      if (!slides.length) return;
       current = (current + slides.length) % slides.length;
       image.src = slides[current].image;
       image.alt = slides[current].caption || 'School image';
@@ -86,17 +136,31 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     render();
-    window.setInterval(() => {
+
+    loadDriveSlides(folderKey).then(driveSlides => {
+      if (driveSlides.length) {
+        slides = driveSlides;
+        current = 0;
+        render();
+      }
+    }).catch(() => {
+      // The fallback slides remain visible if Drive cannot be reached.
+      render();
+    });
+
+    intervalId = window.setInterval(() => {
       if (!carousel.matches(':hover') && document.visibilityState === 'visible' && slides.length > 1) {
         current += 1;
         render();
       }
     }, 5000);
+
+    window.addEventListener('beforeunload', () => window.clearInterval(intervalId), { once: true });
   }
 
   const quickAccess = document.querySelector('.card-grid');
-  makeCarousel({ id: 'quick-access-carousel', title: 'Quick access image slideshow', insertBefore: quickAccess });
+  makeCarousel({ id: 'quick-access-carousel', title: 'Quick access image slideshow', insertBefore: quickAccess, folderKey: 'services' });
 
   const announcements = document.querySelector('.update-list');
-  makeCarousel({ id: 'announcements-carousel', title: 'Announcements image slideshow', insertBefore: announcements });
+  makeCarousel({ id: 'announcements-carousel', title: 'Announcements image slideshow', insertBefore: announcements, folderKey: 'updates' });
 });
