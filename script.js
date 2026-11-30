@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
 
-  const DRIVE_API_URL = 'https://script.google.com/macros/s/AKfycbxv4VqPCJi37rNBnKBN2ngh2vNV1Y78rPREKVHVWElmBxST5Atk2V2MCQ0IAJxuEJ7O/exec';
+  const DRIVE_API_URL = 'https://script.google.com/macros/s/AKfycbyHypeKWfBgZLxP55sTylGMKoB29rDCNN2hMwdcTiUrS_Uqj-Mo4tOVZZebRPtE8sFe/exec;
   const DRIVE_REFRESH_MS = 60 * 1000;
 
   const style = document.createElement('style');
