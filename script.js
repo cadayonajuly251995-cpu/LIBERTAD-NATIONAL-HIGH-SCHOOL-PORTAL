@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // IDs must match the allowlist in apps-script/Code.gs and the Google Apps
   // Script deployment. The hero uses its own Drive folder, separate from services.
-  const DRIVE_CAROUSEL_API_URL = 'https://script.google.com/macros/s/AKfycbzZUcUuwyRKGbjr5WnZSvBWE4I3nFkGX5FPxbymIqr7yrRV5Pvi4_OPmKJiDBrti5VN/exec';
+  const DRIVE_CAROUSEL_API_URL = 'https://script.google.com/macros/s/AKfycbxoz2539V-f8Bw9rM8pcSkmm11ivCDp9XgAzhHOmyZEqiEJGUC21lulxvB8unWU__0dTg/exec';
   const DRIVE_FOLDERS = {
     hero: '1DtkOs-KC6B-mJgvcbTnj1Q99Gb0Vb6UQ',
     services: '1-hO-krsNNvx6n6vYiamxVI82Z2KRKnAy',
