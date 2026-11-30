@@ -85,6 +85,7 @@
           <li><h4>Ritchel B. Mondoza</h4><p>Job Order</p></li>
         </ul></section>
       </div>
+      <div class="personnel-back-wrap"><button class="personnel-back" type="button" id="personnel-back">← Back to School Services</button></div>
     </div></section>
     <section class="section directory" aria-label="Portal directory"><div class="container menu-grid">
       <article><h2>Personnel Services</h2><ul><li>Employee Directory</li><li>HRIS Access</li><li>Service Records</li><li id="leave">Leave Management</li><li>Personal Data Sheet Repository</li></ul></article>
@@ -99,5 +100,35 @@
   </main>
   <footer><div class="container footer-grid"><div><h2>Libertad National High School</h2><p>Department of Education - Division of Siargao</p><p>Purok 7, Brgy. Libertad, Santa Monica, Surigao del Norte, Philippines</p></div><div><h2>Contact Information</h2><p>School Email: <a href="mailto:info@lnhs.edu.ph">info@lnhs.edu.ph</a></p><p>Help Desk Support</p></div></div>
     <div class="container copyright"><span>© <span id="year"></span> Libertad National High School</span><span>Developed and maintained by: Joey P. Cadayona</span></div></footer>
+  <script>
+    (() => {
+      const personnelLink = document.querySelector('#personnel a[href="#personnel-list"]');
+      const backButton = document.getElementById('personnel-back');
+      const showPersonnel = () => {
+        document.body.classList.add('personnel-subpage');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        document.getElementById('personnel-title')?.focus({ preventScroll: true });
+      };
+      const showServices = () => {
+        document.body.classList.remove('personnel-subpage');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      };
+      personnelLink?.addEventListener('click', event => {
+        event.preventDefault();
+        history.pushState({ personnelSubpage: true }, '', '#personnel-list');
+        showPersonnel();
+      });
+      backButton?.addEventListener('click', () => {
+        history.replaceState(null, '', `${location.pathname}${location.search}`);
+        showServices();
+        document.getElementById('personnel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+      window.addEventListener('popstate', () => {
+        if (location.hash === '#personnel-list') showPersonnel();
+        else showServices();
+      });
+      if (location.hash === '#personnel-list') showPersonnel();
+    })();
+  </script>
 </body>
 </html>
