@@ -35,10 +35,11 @@ document.addEventListener('DOMContentLoaded', () => {
   updatePhilippineClock();
   window.setInterval(updatePhilippineClock, 1000);
 
-  // These IDs must match the folders allowlisted by apps-script/Code.gs.
-  // Use IDs (not labels such as "services" or "updates") in Drive API requests.
+  // IDs must match the allowlist in apps-script/Code.gs and the Google Apps
+  // Script deployment. The hero uses its own Drive folder, separate from services.
   const DRIVE_CAROUSEL_API_URL = 'https://script.google.com/macros/s/AKfycbzZUcUuwyRKGbjr5WnZSvBWE4I3nFkGX5FPxbymIqr7yrRV5Pvi4_OPmKJiDBrti5VN/exec';
   const DRIVE_FOLDERS = {
+    hero: '1DtkOs-KC6B-mJgvcbTnj1Q99Gb0Vb6UQ',
     services: '1-hO-krsNNvx6n6vYiamxVI82Z2KRKnAy',
     updates: '17Wzekq1QpqNhRB7rhMdZxxhhNAeWeB1Y'
   };
@@ -212,13 +213,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Use the first services image as the hero background, with the CSS gradient
-  // remaining visible as a fallback if Drive is unavailable or the folder is empty.
+  // Apply the first image from the dedicated hero folder. The CSS gradient
+  // remains as a fallback if Drive is unavailable or the folder is empty.
   const hero = document.querySelector('.hero');
   if (hero) {
-    loadFolder('services').then(files => {
+    loadFolder('hero').then(files => {
       if (!files.length) return;
-      return loadImage('services', files[0]);
+      return loadImage('hero', files[0]);
     }).then(source => {
       if (!source) return;
       hero.style.backgroundImage = `linear-gradient(120deg, rgba(8,42,86,.86), rgba(29,120,200,.58)), url("${source}")`;

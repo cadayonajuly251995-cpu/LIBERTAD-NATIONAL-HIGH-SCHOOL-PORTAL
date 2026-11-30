@@ -1,6 +1,7 @@
 const ALLOWED_FOLDERS = new Set([
-  '1-hO-krsNNvx6n6vYiamxVI82Z2KRKnAy',
-  '17Wzekq1QpqNhRB7rhMdZxxhhNAeWeB1Y'
+  '1DtkOs-KC6B-mJgvcbTnj1Q99Gb0Vb6UQ', // hero background
+  '1-hO-krsNNvx6n6vYiamxVI82Z2KRKnAy', // services carousel
+  '17Wzekq1QpqNhRB7rhMdZxxhhNAeWeB1Y' // updates carousel
 ]);
 
 function doGet(e) {
@@ -17,7 +18,7 @@ function doGet(e) {
   try {
     const folderId = params.folder || '';
     if (!ALLOWED_FOLDERS.has(folderId)) {
-      throw new Error('Unrecognized Drive folder. Check the folder ID in script.js.');
+      throw new Error('Unrecognized Drive folder. Check the folder IDs configured for this site.');
     }
 
     const folder = DriveApp.getFolderById(folderId);
