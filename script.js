@@ -17,6 +17,20 @@ document.addEventListener('DOMContentLoaded', () => {
   const year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
 
+  // Show the personnel count summary on the main-page personnel service tile.
+  const personnelCard = document.getElementById('personnel');
+  const personnelSummary = document.querySelector('.personnel-summary');
+  const personnelIcon = personnelCard?.querySelector('.icon');
+  if (personnelCard && personnelSummary && personnelIcon) {
+    const iconAndSummary = document.createElement('div');
+    iconAndSummary.className = 'personnel-card-overview';
+    personnelIcon.classList.add('personnel-icon-wrap');
+    personnelIcon.innerHTML = '<span aria-hidden="true">👥</span><span class="personnel-icon-count" aria-label="18 personnel">18</span>';
+    personnelSummary.classList.add('personnel-summary--card');
+    iconAndSummary.append(personnelIcon, personnelSummary);
+    personnelCard.insertBefore(iconAndSummary, personnelCard.querySelector('h3'));
+  }
+
   // Hero background: always use the latest image reported by the Drive folder.
   const BACKGROUND_ENDPOINT = 'https://script.google.com/macros/s/AKfycbx05Z5X6H4T6IkNXlSdxWebymCAdzmE-jxN7NyXzRlVnI5zOhw05SXRWNxIbxc_1GxMYg/exec';
   const backgroundHero = document.querySelector('.hero');
