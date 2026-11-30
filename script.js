@@ -17,7 +17,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
 
-  const DRIVE_API_URL = 'https://script.google.com/macros/s/AKfycbyHypeKWfBgZLxP55sTylGMKoB29rDCNN2hMwdcTiUrS_Uqj-Mo4tOVZZebRPtE8sFe/exec;
+  // The missing closing quote here previously caused a SyntaxError, preventing
+  // all of this script (including carousel creation) from running.
+  const DRIVE_API_URL = 'https://script.google.com/macros/s/AKfycbyHypeKWfBgZLxP55sTylGMKoB29rDCNN2hMwdcTiUrS_Uqj-Mo4tOVZZebRPtE8sFe/exec';
   const DRIVE_REFRESH_MS = 60 * 1000;
 
   const style = document.createElement('style');
