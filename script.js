@@ -159,8 +159,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const quickAccess = document.querySelector('.card-grid');
-  makeCarousel({ id: 'quick-access-carousel', title: 'Quick access image slideshow', insertBefore: quickAccess, folderKey: 'services' });
+  makeCarousel({ id: 'quick-access-carousel', title: 'Quick access image slideshow', insertBefore: quickAccess, folderKey: '1-hO-krsNNvx6n6vYiamxVI82Z2KRKnAy' });
 
   const announcements = document.querySelector('.update-list');
-  makeCarousel({ id: 'announcements-carousel', title: 'Announcements image slideshow', insertBefore: announcements, folderKey: 'updates' });
+  makeCarousel({ id: 'announcements-carousel', title: 'Announcements image slideshow', insertBefore: announcements, folderKey: '17Wzekq1QpqNhRB7rhMdZxxhhNAeWeB1Y' });
 });
