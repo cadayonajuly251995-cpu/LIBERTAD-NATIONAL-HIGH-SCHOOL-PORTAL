@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Carousel images and captions are managed by the developer in this file.
   // Add approved images to the repository and update these entries to use them.
   const starterSlides = [
-    { image: ' 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=8', caption: 'A welcoming place to learn and grow' },
+    { image: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=8', caption: 'A welcoming place to learn and grow' },
     { image: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=80', caption: 'Learning together at Libertad National High School' },
     { image: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1200&q=80', caption: 'Building a bright future through education' }
   ];
