@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const nav = document.querySelector('.nav-links');
 
   toggle?.addEventListener('click', () => {
-    const open = nav.classList.toggle('open');
+    const open = nav?.classList.toggle('open') ?? false;
     toggle.setAttribute('aria-expanded', String(open));
   });
 
@@ -35,15 +35,21 @@ document.addEventListener('DOMContentLoaded', () => {
   updatePhilippineClock();
   window.setInterval(updatePhilippineClock, 1000);
 
-  // Private Drive folders are read through a Google Apps Script deployed by the developer.
+  // These IDs must match the folders allowlisted by apps-script/Code.gs.
+  // Use IDs (not labels such as "services" or "updates") in Drive API requests.
   const DRIVE_CAROUSEL_API_URL = 'https://script.google.com/macros/s/AKfycbzZUcUuwyRKGbjr5WnZSvBWE4I3nFkGX5FPxbymIqr7yrRV5Pvi4_OPmKJiDBrti5VN/exec';
+  const DRIVE_FOLDERS = {
+    services: '1-hO-krsNNvx6n6vYiamxVI82Z2KRKnAy',
+    updates: '17Wzekq1QpqNhRB7rhMdZxxhhNAeWeB1Y'
+  };
+  const folderCache = new Map();
 
   const style = document.createElement('style');
   style.textContent = `
     .site-carousel { margin: 22px 0 28px; overflow: hidden; border-radius: 12px; background: #eaf7f0; color: #17324d; box-shadow: 0 8px 24px rgba(8,42,86,.12); border: 1px solid #d6e9e3; }
     .site-carousel__image-wrap { position: relative; height: clamp(210px, 34vw, 390px); background: #d9f0e4; }
     .site-carousel__image { display: block; width: 100%; height: 100%; object-fit: cover; }
-    .site-carousel__caption { position: absolute; inset: auto 0 0; padding: 48px 20px 18px; background: linear-gradient(transparent, rgba(5,28,56,.82)); color: #fff; font-size: clamp(16px, 2.4vw, 22px); font-weight: 700; }
+    .site-carousel__caption { position: absolute; inset: auto 0 0; padding: 48px 20px 18px; background: linear-gradient(transparent, rgba(5,28,56,.82)); color: #fff; font-size: clamp(16px, 2.4vw, 24px); font-weight: 800; }
     .site-carousel__controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; background: #eaf7f0; }
     .site-carousel__buttons { display: flex; flex-wrap: wrap; gap: 8px; }
     .site-carousel button { border: 1px solid rgba(8,42,86,.2); border-radius: 6px; padding: 8px 11px; background: #d9f0e4; color: #082a56; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
@@ -76,22 +82,33 @@ document.addEventListener('DOMContentLoaded', () => {
       Object.entries({ ...parameters, callback: callbackName }).forEach(([key, value]) => {
         url.searchParams.set(key, value);
       });
-      script.onerror = () => finish(new Error('Could not load images from the Google Drive service.'));
+      script.onerror = () => finish(new Error('Could not load images from Google Drive. Check that the Apps Script web app is deployed for anyone to access.'));
       script.src = url.toString();
       document.head.append(script);
     });
   }
 
-  async function loadFolder(folder) {
-    const response = await jsonp({ action: 'list', folder });
-    if (!response?.ok || !Array.isArray(response.files)) {
-      throw new Error(response?.error || 'The image list could not be loaded.');
-    }
-    return response.files;
+  function driveFolderId(folderKey) {
+    const folderId = DRIVE_FOLDERS[folderKey];
+    if (!folderId) throw new Error(`Unknown image folder: ${folderKey}.`);
+    return folderId;
   }
 
-  async function loadImage(folder, file) {
-    const response = await jsonp({ action: 'image', folder, id: file.id });
+  function loadFolder(folderKey) {
+    if (!folderCache.has(folderKey)) {
+      const request = jsonp({ action: 'list', folder: driveFolderId(folderKey) }).then(response => {
+        if (!response?.ok || !Array.isArray(response.files)) {
+          throw new Error(response?.error || 'The image list could not be loaded.');
+        }
+        return response.files;
+      });
+      folderCache.set(folderKey, request);
+    }
+    return folderCache.get(folderKey);
+  }
+
+  async function loadImage(folderKey, file) {
+    const response = await jsonp({ action: 'image', folder: driveFolderId(folderKey), id: file.id });
     if (!response?.ok || !response.data || !response.mimeType) {
       throw new Error(response?.error || `Could not load ${file.name}.`);
     }
@@ -118,7 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <button type="button" data-action="next" aria-label="Next image">Next →</button>
         </div>
       </div>
-      <p class="site-carousel__note">Images are loaded from the developer’s Google Drive folder.</p>
+      <p class="site-carousel__note">Images are loaded from the school’s Google Drive folder.</p>
     `;
     insertBefore.parentNode.insertBefore(carousel, insertBefore);
 
@@ -193,6 +210,21 @@ document.addEventListener('DOMContentLoaded', () => {
       status.textContent = error.message;
       status.hidden = false;
     });
+  }
+
+  // Use the first services image as the hero background, with the CSS gradient
+  // remaining visible as a fallback if Drive is unavailable or the folder is empty.
+  const hero = document.querySelector('.hero');
+  if (hero) {
+    loadFolder('services').then(files => {
+      if (!files.length) return;
+      return loadImage('services', files[0]);
+    }).then(source => {
+      if (!source) return;
+      hero.style.backgroundImage = `linear-gradient(120deg, rgba(8,42,86,.86), rgba(29,120,200,.58)), url("${source}")`;
+      hero.style.backgroundSize = 'cover';
+      hero.style.backgroundPosition = 'center';
+    }).catch(error => console.warn('Hero background image could not be loaded:', error));
   }
 
   makeCarousel({
