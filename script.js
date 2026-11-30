@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (year) year.textContent = new Date().getFullYear();
 
   const DRIVE_API_URL = 'https://script.google.com/macros/s/AKfycbxv4VqPCJi37rNBnKBN2ngh2vNV1Y78rPREKVHVWElmBxST5Atk2V2MCQ0IAJxuEJ7O/exec';
-
+  const DRIVE_REFRESH_MS = 60 * 1000;
   const fallbackSlides = [
     { image: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=80', caption: 'A welcoming place to learn and grow' },
     { image: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1200&q=80', caption: 'Building a bright future through education' }
@@ -27,6 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const style = document.createElement('style');
   style.textContent = `
     .site-carousel { margin: 22px 0 28px; overflow: hidden; border-radius: 12px; background: #082a56; color: #fff; box-shadow: 0 8px 24px rgba(8,42,86,.16); }
+    .site-carousel__heading { margin: 0; padding: 16px 18px 0; font-size: 20px; }
     .site-carousel__image-wrap { position: relative; height: clamp(210px, 34vw, 390px); background: #144a86; }
     .site-carousel__image { display: block; width: 100%; height: 100%; object-fit: cover; }
     .site-carousel__caption { position: absolute; inset: auto 0 0; padding: 48px 20px 18px; background: linear-gradient(transparent, rgba(5,28,56,.88)); font-size: clamp(16px, 2.4vw, 22px); font-weight: 700; }
@@ -62,10 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
         else reject(new Error(result?.error || 'The image service returned an error.'));
       };
 
-      const query = new URLSearchParams({
-        ...params,
-        callback: callbackName
-      });
+      const query = new URLSearchParams({ ...params, callback: callbackName });
       script.src = `${DRIVE_API_URL}?${query.toString()}`;
       script.onerror = () => {
         cleanup();
@@ -76,12 +74,16 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function loadDriveSlides(folderKey) {
-    const list = await appsScriptRequest({ folder: folderKey, action: 'list' });
+    // The unique refresh value prevents an intermediary from reusing an old folder listing or image response.
+    const refresh = Date.now();
+    const list = await appsScriptRequest({ folder: folderKey, action: 'list', refresh });
+    const files = (list.files || []).filter(file => file.id && file.name);
 
-    return Promise.all((list.files || []).map(async file => {
-      const image = await appsScriptRequest({ folder: folderKey, action: 'image', id: file.id });
+    return Promise.all(files.map(async file => {
+      const image = await appsScriptRequest({ folder: folderKey, action: 'image', id: file.id, refresh });
       const caption = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
       return {
+        id: file.id,
         image: `data:${image.mimeType};base64,${image.data}`,
         caption: caption || 'School image'
       };
@@ -94,8 +96,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const carousel = document.createElement('section');
     carousel.className = 'site-carousel';
     carousel.id = id;
-    carousel.setAttribute('aria-label', title);
+    carousel.setAttribute('aria-label', `${title} image carousel`);
     carousel.innerHTML = `
+      <h2 class="site-carousel__heading">${title}</h2>
       <div class="site-carousel__image-wrap" aria-live="polite">
         <img class="site-carousel__image" alt="">
         <div class="site-carousel__caption"></div>
@@ -107,7 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <button type="button" data-action="next" aria-label="Next image">Next →</button>
         </div>
       </div>
-      <p class="site-carousel__note">Images rotate automatically and are managed in Google Drive.</p>
+      <p class="site-carousel__note">Images rotate automatically. Drive folder changes are checked every minute.</p>
     `;
     insertBefore.parentNode.insertBefore(carousel, insertBefore);
 
@@ -116,7 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const position = carousel.querySelector('.site-carousel__position');
     let slides = fallbackSlides.map(slide => ({ ...slide }));
     let current = 0;
-    let intervalId = null;
+    let refreshInProgress = false;
 
     function render() {
       if (!slides.length) return;
@@ -125,6 +128,25 @@ document.addEventListener('DOMContentLoaded', () => {
       image.alt = slides[current].caption || 'School image';
       caption.textContent = slides[current].caption;
       position.textContent = `${current + 1} / ${slides.length}`;
+    }
+
+    async function refreshSlides() {
+      if (refreshInProgress || document.visibilityState === 'hidden') return;
+      refreshInProgress = true;
+      try {
+        const driveSlides = await loadDriveSlides(folderKey);
+        if (driveSlides.length) {
+          const currentId = slides[current]?.id;
+          slides = driveSlides;
+          const sameSlide = slides.findIndex(slide => slide.id === currentId);
+          current = sameSlide >= 0 ? sameSlide : Math.min(current, slides.length - 1);
+          render();
+        }
+      } catch {
+        // Keep the last successfully loaded images, or the fallback images, when Drive is unavailable.
+      } finally {
+        refreshInProgress = false;
+      }
     }
 
     carousel.addEventListener('click', event => {
@@ -136,31 +158,35 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     render();
+    refreshSlides();
 
-    loadDriveSlides(folderKey).then(driveSlides => {
-      if (driveSlides.length) {
-        slides = driveSlides;
-        current = 0;
-        render();
-      }
-    }).catch(() => {
-      // The fallback slides remain visible if Drive cannot be reached.
-      render();
-    });
-
-    intervalId = window.setInterval(() => {
+    const slideInterval = window.setInterval(() => {
       if (!carousel.matches(':hover') && document.visibilityState === 'visible' && slides.length > 1) {
         current += 1;
         render();
       }
     }, 5000);
+    const refreshInterval = window.setInterval(refreshSlides, DRIVE_REFRESH_MS);
 
-    window.addEventListener('beforeunload', () => window.clearInterval(intervalId), { once: true });
+    window.addEventListener('beforeunload', () => {
+      window.clearInterval(slideInterval);
+      window.clearInterval(refreshInterval);
+    }, { once: true });
   }
 
-  const quickAccess = document.querySelector('.card-grid');
-  makeCarousel({ id: 'quick-access-carousel', title: 'Quick access image slideshow', insertBefore: quickAccess, folderKey: '1-hO-krsNNvx6n6vYiamxVI82Z2KRKnAy' });
+  const services = document.querySelector('.card-grid');
+  makeCarousel({
+    id: 'services-carousel',
+    title: 'School Services',
+    insertBefore: services,
+    folderKey: '1-hO-krsNNvx6n6vYiamxVI82Z2KRKnAy'
+  });
 
-  const announcements = document.querySelector('.update-list');
-  makeCarousel({ id: 'announcements-carousel', title: 'Announcements image slideshow', insertBefore: announcements, folderKey: '17Wzekq1QpqNhRB7rhMdZxxhhNAeWeB1Y' });
+  const updates = document.querySelector('.update-list');
+  makeCarousel({
+    id: 'updates-carousel',
+    title: 'Recent Updates',
+    insertBefore: updates,
+    folderKey: '17Wzekq1QpqNhRB7rhMdZxxhhNAeWeB1Y'
+  });
 });
