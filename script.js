@@ -113,7 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const image = carousel.querySelector('.site-carousel__image');
     const caption = carousel.querySelector('.site-carousel__caption');
     const position = carousel.querySelector('.site-carousel__position');
-    let slides = fallbackSlides.map(slide => ({ ...slide }));
+    let slides = [];
     let current = 0;
     let refreshInProgress = false;
 
