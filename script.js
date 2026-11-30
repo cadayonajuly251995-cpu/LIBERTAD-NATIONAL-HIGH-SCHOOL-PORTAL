@@ -173,7 +173,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const services = document.querySelector('.card-grid');
   makeCarousel({
     id: 'services-carousel',
-    title: 'School Services',
+    title: 'ANNOUNCEMENTS',
     insertBefore: services,
     folderKey: '1-hO-krsNNvx6n6vYiamxVI82Z2KRKnAy'
   });
