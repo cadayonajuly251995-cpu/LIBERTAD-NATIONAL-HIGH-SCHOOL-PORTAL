@@ -47,7 +47,7 @@ body { margin: 0; font-family: Inter, "Segoe UI", Arial, sans-serif; color: var(
 .section-heading { display: flex; justify-content: space-between; align-items: end; margin-bottom: 24px; }
 .section-heading h2, .panel h2 { margin: 0; color: var(--blue-950); font-size: 32px; }
 .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-.service-card { border: 1px solid var(--line); border-top: 4px solid var(--blue-600); border-radius: 10px; padding: 24px; min-height: 190px; background: #fff; box-shadow: 0 5px 18px rgba(25,64,99,.05); }
+.service-card { border: 1px solid var(--line); border-top: 4px solid var(--blue-600); border-radius: 10px; padding: 24px; min-height: 190px; background: #fff; box-shadow: 0 5px 18px rgba(25,64,99,.08); }
 .service-card:nth-child(even) { border-top-color: var(--green-500); }
 .service-card .icon { display: block; font-size: 30px; margin-bottom: 12px; }
 .service-card h3 { margin: 0 0 8px; color: var(--blue-950); }
@@ -85,6 +85,114 @@ footer p { font-size: 14px; }
 footer a { color: #9ed3bd; }
 .copyright { border-top: 1px solid rgba(255,255,255,.12); min-height: 58px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
 
+/* Personnel directory: present the existing teams as a clear, responsive org chart. */
+.personnel-directory { padding-block: 76px 84px; }
+.personnel-heading { margin-bottom: 34px; }
+.personnel-heading .eyebrow { letter-spacing: 2.4px; }
+.personnel-intro { max-width: 640px; }
+.school-head-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  width: min(100%, 440px);
+  min-height: 124px;
+  margin: 0 auto 54px;
+  padding: 24px 30px;
+  border: 1px solid #c8d9e8;
+  border-top: 5px solid var(--green-500);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(8,42,86,.12);
+  text-align: left;
+}
+.school-head-card::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 2px;
+  height: 55px;
+  background: #9cb5ca;
+  content: "";
+}
+.head-mark {
+  display: grid;
+  flex: 0 0 60px;
+  width: 60px;
+  height: 60px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--blue-950);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: .5px;
+}
+.school-head-card h3 { margin: 0 0 5px; color: var(--blue-950); font-size: 21px; }
+.school-head-card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.role-divider { padding-inline: 5px; color: var(--green-500); font-weight: 900; }
+.personnel-columns {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  padding-top: 32px;
+}
+.personnel-columns::before {
+  position: absolute;
+  top: 0;
+  right: 16.5%;
+  left: 16.5%;
+  height: 2px;
+  background: #9cb5ca;
+  content: "";
+}
+.department-card {
+  position: relative;
+  align-self: stretch;
+  padding: 22px 18px 18px;
+  border: 1px solid #dce7ef;
+  border-radius: 13px;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 8px 24px rgba(8,42,86,.07);
+}
+.department-card::before {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 2px;
+  height: 33px;
+  background: #9cb5ca;
+  content: "";
+}
+.department-heading { display: flex; align-items: center; gap: 11px; min-height: 48px; margin: 0 0 16px; padding-bottom: 13px; border-bottom: 1px solid var(--line); }
+.department-heading > span {
+  display: grid;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--blue-100);
+  color: var(--blue-800);
+  font-size: 12px;
+  font-weight: 900;
+}
+.department-heading h3 { margin: 0; color: var(--blue-950); font-size: 17px; line-height: 1.3; }
+.staff-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.staff-list li {
+  position: relative;
+  padding: 13px 14px 12px 17px;
+  border: 1px solid #e6edf2;
+  border-left: 3px solid #8fcdb0;
+  border-radius: 8px;
+  background: #fbfdff;
+}
+.staff-list h4 { margin: 0 0 5px; color: #16395d; font-size: 14px; line-height: 1.35; }
+.staff-list p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+
 @media (max-width: 900px) {
   .nav-links { display: none; flex-wrap: wrap; position: absolute; left: 0; right: 0; background: var(--blue-950); padding: 10px 20px 18px; }
   .nav-links.open { display: flex; }
@@ -94,6 +202,9 @@ footer a { color: #9ed3bd; }
   .content-grid { grid-template-columns: 1fr; }
   .download-grid { grid-template-columns: repeat(3,1fr); }
   .menu-grid { grid-template-columns: repeat(2,1fr); }
+  .personnel-columns { gap: 14px; }
+  .department-card { padding-inline: 13px; }
+  .department-heading h3 { font-size: 15px; }
 }
 @media (max-width: 600px) {
   .container { width: min(100% - 28px,1120px); }
@@ -113,6 +224,14 @@ footer a { color: #9ed3bd; }
   .section-heading h2, .panel h2 { font-size: 27px; }
   .footer-grid { grid-template-columns: 1fr; }
   .copyright { align-items: flex-start; flex-direction: column; justify-content: center; gap: 5px; }
+  .personnel-directory { padding-block: 54px 60px; }
+  .school-head-card { justify-content: flex-start; margin-bottom: 40px; padding: 20px; }
+  .school-head-card::after { height: 41px; }
+  .personnel-columns { grid-template-columns: 1fr; gap: 16px; padding-top: 0; padding-left: 22px; }
+  .personnel-columns::before { top: 0; right: auto; bottom: 16px; left: 0; width: 2px; height: auto; }
+  .department-card::before { top: 28px; right: 100%; bottom: auto; left: auto; width: 23px; height: 2px; }
+  .department-card { padding: 19px 16px 16px; }
+  .department-heading h3 { font-size: 17px; }
 }
 @media (max-width: 420px) {
   .brand span { display: none; }
