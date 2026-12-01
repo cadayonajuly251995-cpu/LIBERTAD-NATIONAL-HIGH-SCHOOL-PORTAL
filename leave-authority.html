@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leave / Travel Authority / Locator Slip</title>
+  <style>
+    :root{--blue:#082a56;--accent:#1d78c8;--green:#61b88a;--ink:#17324d;--muted:#647789;--line:#dde8ef}
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#f5f8fb}
+    .container{width:min(1120px,calc(100% - 32px));margin:auto}.top{background:#fff;border-bottom:1px solid var(--line);padding:22px 0}
+    .top h1{margin:0;color:var(--blue)}.back{display:inline-block;margin-top:8px;color:var(--accent);font-weight:800;text-decoration:none}
+    .headcounts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0}.count{padding:22px;border-radius:12px;background:#fff;border:1px solid var(--line);border-top:4px solid var(--accent)}
+    .count:nth-child(2){border-top-color:var(--green)}.count:nth-child(3){border-top-color:#9b78c5}.count span{display:block;color:var(--muted);font-size:14px}.count strong{display:block;margin-top:6px;color:var(--blue);font-size:38px}
+    .shell{display:grid;grid-template-columns:240px 1fr;gap:18px}.tabs,.panel{background:#fff;border:1px solid var(--line);border-radius:12px}.tabs{align-self:start;padding:10px}.tab{width:100%;padding:14px;border:0;border-radius:8px;background:transparent;color:var(--ink);text-align:left;font-size:15px;font-weight:800;cursor:pointer}.tab:hover,.tab.active{background:#eaf4fc;color:var(--blue)}
+    .panel{min-height:330px;padding:24px}.panel h2{margin-top:0;color:var(--blue)}.hidden{display:none}.types{display:flex;flex-wrap:wrap;gap:10px}.choice{border:1px solid #b9cbd9;border-radius:9px;padding:13px 16px;background:#fff;color:var(--blue);font-weight:800;cursor:pointer}.choice:hover{border-color:var(--accent);background:#f7fbff}
+    form{max-width:540px}label{display:block;margin:14px 0 7px;font-weight:800}input{width:100%;padding:12px;border:1px solid #b9cbd9;border-radius:8px;font:inherit}.actions{display:flex;gap:10px;margin-top:18px}.submit,.cancel{padding:11px 16px;border:0;border-radius:8px;font-weight:800;cursor:pointer}.submit{background:var(--blue);color:#fff}.cancel{background:#edf3f7;color:var(--ink)}
+    .message{margin-top:16px;padding:14px;border-radius:8px;background:#e9f7ef;border-left:4px solid var(--green);color:#215f43;font-weight:900}.monitor-list{display:grid;gap:10px}.record{display:grid;grid-template-columns:150px 1fr 210px;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:9px}.record strong{color:var(--blue)}.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed #b9cbd9;border-radius:9px}
+    @media(max-width:700px){.headcounts{grid-template-columns:1fr}.shell{grid-template-columns:1fr}.record{grid-template-columns:1fr}.tabs{display:flex}.tab{width:50%;text-align:center}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="container"><h1>Leave / Travel Authority / Locator Slip</h1><a class="back" href="index.html">← Back to portal</a></div></header>
+  <main class="container">
+    <section class="headcounts" aria-label="Application head count">
+      <article class="count"><span>Leave</span><strong id="leaveCount">0</strong></article>
+      <article class="count"><span>Travel Authority</span><strong id="travelCount">0</strong></article>
+      <article class="count"><span>Locator Slip</span><strong id="locatorCount">0</strong></article>
+    </section>
+    <div class="shell">
+      <nav class="tabs" aria-label="Application and monitoring">
+        <button class="tab active" id="applicationTab" type="button">Application</button>
+        <button class="tab" id="monitoringTab" type="button">Monitoring</button>
+      </nav>
+      <section class="panel">
+        <div id="applicationView">
+          <h2>Choose an application</h2>
+          <div class="types">
+            <button class="choice" type="button" data-type="Leave">Leave</button>
+            <button class="choice" type="button" data-type="Travel Authority">Travel Authority</button>
+            <button class="choice" type="button" data-type="Locator Slip">Locator Slip</button>
+          </div>
+          <form id="applicationForm" class="hidden">
+            <h2 id="formTitle">Application</h2>
+            <label for="initials">Initials</label>
+            <input id="initials" name="initials" required maxlength="20" placeholder="Enter your initials">
+            <label for="applicationDate">Date</label>
+            <input id="applicationDate" name="applicationDate" type="date" required>
+            <div class="actions"><button class="submit" type="submit">Confirm Application</button><button class="cancel" id="cancelForm" type="button">Cancel</button></div>
+          </form>
+          <div id="successMessage" class="message hidden" role="status" aria-live="polite">Please proceed to OPEN SERVICE</div>
+        </div>
+        <div id="monitoringView" class="hidden">
+          <h2>Application Monitoring</h2>
+          <div id="monitorList" class="monitor-list"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const STORAGE_KEY='lnhsLeaveAuthorityApplications';
+    let selectedType='';
+    const form=document.getElementById('applicationForm');
+    const success=document.getElementById('successMessage');
+
+    function readApplications(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]')}catch{return[]}}
+    function saveApplications(items){localStorage.setItem(STORAGE_KEY,JSON.stringify(items))}
+    function formatDateStamp(value){const date=new Date(value);if(Number.isNaN(date.getTime()))return value;return date.toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Manila'})}
+
+    function updateCounts(){const items=readApplications();const counts={Leave:0,'Travel Authority':0,'Locator Slip':0};items.forEach(item=>{if(counts[item.type]!==undefined)counts[item.type]++});document.getElementById('leaveCount').textContent=counts.Leave;document.getElementById('travelCount').textContent=counts['Travel Authority'];document.getElementById('locatorCount').textContent=counts['Locator Slip']}
+
+    function renderMonitoring(){const list=document.getElementById('monitorList');const items=readApplications().slice().sort((a,b)=>new Date(b.submittedAt)-new Date(a.submittedAt));if(!items.length){list.innerHTML='<div class="empty">No applications submitted yet.</div>';return}list.innerHTML=items.map(item=>`<article class="record"><strong>${escapeHtml(item.type)}</strong><span>Initials: ${escapeHtml(item.initials)}<br>Application date: ${escapeHtml(item.applicationDate)}</span><time datetime="${escapeHtml(item.submittedAt)}">Submitted: ${escapeHtml(formatDateStamp(item.submittedAt))}</time></article>`).join('')}
+
+    function escapeHtml(value){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]))}
+
+    document.querySelectorAll('.choice').forEach(button=>button.addEventListener('click',()=>{selectedType=button.dataset.type;document.querySelector('.types').classList.add('hidden');form.classList.remove('hidden');success.classList.add('hidden');document.getElementById('formTitle').textContent=selectedType+' Application';document.getElementById('initials').focus()}));
+
+    document.getElementById('cancelForm').addEventListener('click',()=>{form.reset();form.classList.add('hidden');document.querySelector('.types').classList.remove('hidden');selectedType='';success.classList.add('hidden')});
+
+    form.addEventListener('submit',event=>{event.preventDefault();if(!form.reportValidity())return;const initials=document.getElementById('initials').value.trim();const applicationDate=document.getElementById('applicationDate').value;if(!initials||!applicationDate)return;const items=readApplications();items.push({type:selectedType,initials,applicationDate,submittedAt:new Date().toISOString()});saveApplications(items);updateCounts();renderMonitoring();form.reset();form.classList.add('hidden');document.querySelector('.types').classList.remove('hidden');success.classList.remove('hidden')});
+
+    function showView(view){const application=view==='application';document.getElementById('applicationView').classList.toggle('hidden',!application);document.getElementById('monitoringView').classList.toggle('hidden',application);document.getElementById('applicationTab').classList.toggle('active',application);document.getElementById('monitoringTab').classList.toggle('active',!application);if(!application)renderMonitoring()}
+    document.getElementById('applicationTab').addEventListener('click',()=>showView('application'));document.getElementById('monitoringTab').addEventListener('click',()=>showView('monitoring'));
+
+    document.getElementById('applicationDate').value=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Manila'});updateCounts();renderMonitoring();
+  </script>
+</body>
+</html>
