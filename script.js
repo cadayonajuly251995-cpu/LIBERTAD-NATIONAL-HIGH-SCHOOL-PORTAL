@@ -1,148 +1,89 @@
-// Preserve all existing portal behavior: load the verified script version and
-// replace only the School Calendar data before executing it.
-const CALENDAR_BASELINE_URL = 'https://raw.githubusercontent.com/cadayonajuly251995-cpu/LIBERTAD-NATIONAL-HIGH-SCHOOL-PORTAL/a14dc350c08102668a7f64ca543fd45042f12ef5/script.js';
-const UPDATED_CALENDAR_ROWS = [
-  ['June 2026','1-5','Brigada Eskwela and Enrolment Period',''],
-  ['June 2026','4','Proposed District-wide Meeting of Teachers',''],
-  ['June 2026','8-11','Opening Block Start of Term 1','4'],
-  ['June 2026','8','Conduct of Learners’ and Parents’ Orientation; 1st SPTA and HGPTA Meeting and Election of New set of Officers including Clubs for SY:2026-2027',''],
-  ['June 2026','9','Mandatory Learners’ Health Assessment/BERT/Nutritional Status Baseline Data Collection; Rapid Math Assessment and Phil-IRI Pre-test; Screening & Profiling of Learners; Distribution of Textbooks/Learner’s Materials',''],
-  ['June 2026','10','Gathering and Collecting of Baseline Reports, Self-Assessment Tool (SAT) and other reports needed for the New School Year',''],
-  ['June 2026','11','Conduct of Division-wide Diagnostic Test',''],
-  ['June 2026','12','Independence Day (Regular Holiday)',''],
-  ['June 2026','15-30','Instructional Block of Term 1','12'],
-  ['June 2026','15','First Day of Instructional Block of Term 1; Gathering and Collecting of Data for ARAL Program including Class Sectioning of ARAL',''],
-  ['June 2026','19','School Learning Action Cell (SLAC) on Crafting of Instructional Planning based on the Division Achievement Test Results EOSY 2025-2026',''],
-  ['June 2026','22-26','Phil ECD Checklist for BOSY',''],
-  ['June 2026','23','DepEd Founding Anniversary: Flag Raising Ceremony and Opening of Activity (Nationwide)',''],
-  ['June 2026','24','DepEd’s Founding Anniversary: Anniversary Prayer',''],
-  ['June 2026','30','Enrolment of Learners in the LIS',''],
-  ['July 2026','—','Nutrition Month',''],
-  ['July 2026','3','End of Mandatory Learners’ Health Assessment',''],
-  ['July 2026','4','Submission of School Form 2 for the month of June 2026',''],
-  ['July 2026','6','Term 1: First Teacher-made Summative Test; Acquaintance Party',''],
-  ['July 2026','10','End of Testing Window for BOSY Assessments (RMA, and Phil-IRI)',''],
-  ['July 2026','13-17','MFAT',''],
-  ['July 2026','20-24','National Federation SELG and SSLG Election',''],
-  ['July 2026','24','School Learning Action Cell (SLAC)/Faculty Meeting',''],
-  ['July 2026','28','Term 1: Second Teacher-made Summative Test',''],
-  ['July 2026','29','Annual Fiesta Celebration',''],
-  ['July 2026','30','Alumni Homecoming',''],
-  ['August 2026','—','Buwan ng Wika',''],
-  ['August 2026','3','Opening of Buwan ng Wika/Submission of SF 2 for the month July 2026',''],
-  ['August 2026','14','School Learning Action Cell (SLAC)/Crafting of TOS and Test Questionnaire for Term 1 Examination',''],
-  ['August 2026','21','Ninoy Aquino Day (Non-working Holiday)',''],
-  ['August 2026','22','End of Academic Quarter 1',''],
-  ['August 2026','25','Submission of TOS and Questionnaires for Term 1 Examination',''],
-  ['August 2026','31','National Heroes Day (Regular Holiday)',''],
-  ['August 2026','28','Term 1: Examination',''],
-  ['September 2026','—','Science and Math Month',''],
-  ['September 2026','1','Term 1: Examination',''],
-  ['September 2026','2-15','End-of-Term 1 Block',''],
-  ['September 2026','5','Start of National Teacher’s Month',''],
-  ['September 2026','7','Submission of School Form 2 for the month of August 2026',''],
-  ['September 2026','2-8','ARAL Program/Remedial Instruction; Computation of Grades',''],
-  ['September 2026','6-8','Submission of Grading Sheets, Test Item Analysis and Least Learned Competencies; Accomplishing of School Forms 9 and 10',''],
-  ['September 2026','8','School Learning Action Cell (SLAC)/Faculty Meeting',''],
-  ['September 2026','9','SPTA Meeting & Distribution of Report Cards',''],
-  ['September 2026','10-11','INSET',''],
-  ['September 2026','10-15','Wellness Break of Learners (Guided asynchronous learning experiences)/Sports Activities',''],
-  ['September 2026','14-15','Wellness Break of Teachers',''],
-  ['September 2026','15','End of Term 1',''],
-  ['September 2026','16','Instructional Block of Term 2; Start of Testing Window for NCAE (Grade 10 only)',''],
-  ['September 2026','21-25','Start of Testing Window for MOSY Assessment (RMA, Phi-IRI)',''],
-  ['October 2026','—','Scouting Month',''],
-  ['October 2026','5','Culmination of National Teacher’s Month; World Teacher’s Day; Submission of School Form 2 for the month of September 2026',''],
-  ['October 2026','5-9','NAT for Grade 10',''],
-  ['October 2026','7','Term 2: First Teacher-made Summative Test',''],
-  ['October 2026','19-23','End of Testing Window for MOSY Assessment (RMA, Phi-IRI)',''],
-  ['October 2026','29','Term 2: Second Teacher-made Summative Test',''],
-  ['November 2026','—','Filipino Values Month & National Reading Month',''],
-  ['November 2026','1','All Saints Day (Non-working Holiday)',''],
-  ['November 2026','2','All Souls Day (additional Special Non-working Holiday)',''],
-  ['November 2026','5','Submission of School Form 2 for the month of October 2026',''],
-  ['November 2026','15','PEPT (Luzon & VisMin Clusters)',''],
-  ['November 2026','20','School Learning Action Cell (SLAC)/Faculty Meeting',''],
-  ['November 2026','27','Araw ng Pagbasa',''],
-  ['November 2026','30','Bonifacio Day (Regular Holiday)',''],
-  ['December 2026','3-4','Term 2 Examination',''],
-  ['December 2026','4','End of Testing Window for NAT Grade 10; Submission of School Form 2 for the month of November 2026',''],
-  ['December 2026','7-18','End-of-Term 2 Block',''],
-  ['December 2026','7-14','ARAL Program/Remedial Instruction; Computation of Grades',''],
-  ['December 2026','8-10','Submission of Grading Sheets, Test Item Analysis and Least Learned Competencies; Accomplishing of School Forms 9 and 10',''],
-  ['December 2026','8','Feast of Immaculate Conception (Special Non-working Holiday)',''],
-  ['December 2026','14','School Learning Action Cell (SLAC)/Faculty Meeting',''],
-  ['December 2026','15','SPTA Meeting & Distribution of Report Cards',''],
-  ['December 2026','16','Year-end Activity',''],
-  ['December 2026','17-18','INSET; Wellness Break of Learners (Guided asynchronous learning experiences)',''],
-  ['December 2026','19','School Christmas Party',''],
-  ['December 2026','19-31','Year-end Break',''],
-  ['December 2026','24','Christmas Eve (Additional Special Non-working Holiday)',''],
-  ['December 2026','25','Christmas Day (Regular Holiday)',''],
-  ['December 2026','30','Rizal Day (Regular Holiday)',''],
-  ['December 2026','31','Last Day of the Yar (Special Non-working Holiday)',''],
-  ['January 2027','1','New Year’s Day (Regular Holiday)',''],
-  ['January 2027','4','Start of Term 3; Submission of School Form 2 for the month of December 2026',''],
-  ['January 2027','15','School Learning Action Cell (SLAC)/Faculty Meeting',''],
-  ['January 2027','25','Term 3: First Teacher-made Summative Test',''],
-  ['January 2027','30','Start of Early Registration for Incoming Kinder, G1,7,11, OSCYA, and Transferees',''],
-  ['February 2027','—','Arts Month',''],
-  ['February 2027','1-5','Start of Testing Window for EOSY Assessments (RMA, Phil-IRI',''],
-  ['February 2027','5','Submission of School Form 2 for the month of January 2027',''],
-  ['February 2027','6','Chinese New Year (Additional Special Non-Working Holiday)',''],
-  ['February 2027','12','JS Promenade',''],
-  ['February 2027','15','School Learning Action Cell (SLAC)/Faculty Meeting',''],
-  ['February 2027','15-19','NAT Grade 12',''],
-  ['February 2027','16','Term 3: Second Teacher-made Summative Test',''],
-  ['February 2027','26','End of Early Registration for Incoming Kinder, G1,7,11, OSCYA, and Transferees',''],
-  ['March 2027','—','Women’s Month & Fire Prevention',''],
-  ['March 2027','1-5','ELLNA for Grade 3',''],
-  ['March 2027','5','Submission of School Form 2 for the month of February 2027',''],
-  ['March 2027','8-12','NAT for Grade 6; End of Testing Window for EOSY Assessments (RMA, Phil-IRI',''],
-  ['March 2027','15-16','Term 3: Examination (Moving Up/Graduating Learners)',''],
-  ['March 2027','15-19','Phil ECD Checklist EOSY',''],
-  ['March 2027','17-23','Computation of Grades, Accomplishment of School Forms, Academic Deliberation (Moving Up/Graduating Learners)',''],
-  ['March 2027','22-23','Term 3: Examination (Other Grade Levels)',''],
-  ['March 2027','24, 29, 30, 31','End-of Term 3 Block',''],
-  ['March 2027','24','Announcement of Academic Excellence Awardees (Moving Up/Graduation Learners)',''],
-  ['March 2027','17-23','Computation of Grades (Other Grade Levels); Accomplishment of School Forms & co-curricular Activities',''],
-  ['March 2027','24','Maundy Thursday (Regular Holiday)',''],
-  ['March 2027','25','Good Friday (Regular Holiday)',''],
-  ['March 2027','26','Black Saturday (Additional Special Non-working Holiday)',''],
-  ['April 2027','—','Environmental Awareness Month',''],
-  ['April 2027','1-8','End-of-Term Block',''],
-  ['April 2027','1','Accomplishment of School Forms & Co/Extra-curricular Activities',''],
-  ['April 2027','2 & 5','INSET',''],
-  ['April 2027','6-7','EOSY Rites',''],
-  ['April 2027','8','PTA Meeting and Distribution of Report Cards; End of Term 3',''],
-  ['April 2027','9','Day of Valor (Regular Holiday); Start of 30-day Teachers’ EOSY Break',''],
-  ['April 2027','19-23','2027 NSPC',''],
-  ['April 2027','26-30','2027 NFOT',''],
-  ['May 2027','1','Labor Day (Regular Holiday)',''],
-  ['May 2027','3-7','2027 Palarong Pambansa',''],
-  ['May 2027','9','End of 30-day Teachers’ EOSY Break',''],
-  ['May 2027','10-14','Start of EOSY Intervention Program; Start of Training Window for Teachers, School Heads, and Teaching Related-Personnel',''],
-  ['May 2027','17','Start of Oplan Balik Eskwela',''],
-  ['June 2027','1-4','End of Training Window for Teachers, School Heads, and Teaching-Related Personnel',''],
-  ['June 2027','4','End of Oplan Balik Eskwela',''],
-  ['June 2027','7-11','Brigada Eskwela; Enrollment Period','']
-];
+// Add a password gate for the School Inventory service, then load the current
+// portal script so its calendar, service dialogs, clock, and carousels remain.
+const PORTAL_SCRIPT_URL = 'https://raw.githubusercontent.com/cadayonajuly251995-cpu/LIBERTAD-NATIONAL-HIGH-SCHOOL-PORTAL/e4d59b9a9e3f10c1d1b4f7fa4b327336e1cac003/script.js';
+const INVENTORY_PASSWORD = '@LibertadNHS2026SI';
+const INVENTORY_URL = 'https://depedph-my.sharepoint.com/my?id=%2Fpersonal%2Fjoey%5Fcadayona%5Fdeped%5Fgov%5Fph%2FDocuments%2FLibertad%20NHS%20School%20Administration%2FSchool%20Inventory&viewid=b7e86598%2D8abd%2D46d4%2D818f%2D634d375f5dcb';
 
-fetch(CALENDAR_BASELINE_URL)
+function initializeInventoryPasswordPrompt() {
+  const inventoryCard = document.getElementById('inventory');
+  const inventoryLink = inventoryCard?.querySelector('a[href="#inventory-list"]');
+  if (!inventoryLink) return;
+
+  const style = document.createElement('style');
+  style.textContent = `
+    .inventory-password-dialog { width: min(420px, calc(100% - 32px)); padding: 0; border: 0; border-radius: 14px; color: #17324d; box-shadow: 0 20px 60px rgba(5, 28, 56, .3); }
+    .inventory-password-dialog::backdrop { background: rgba(5, 28, 56, .68); backdrop-filter: blur(3px); }
+    .inventory-password-dialog__content { padding: 26px; }
+    .inventory-password-dialog h2 { margin: 0 0 8px; color: #082a56; font-size: 24px; }
+    .inventory-password-dialog p { margin: 0 0 18px; color: #647789; line-height: 1.5; }
+    .inventory-password-dialog label { display: block; margin-bottom: 7px; color: #17324d; font-size: 14px; font-weight: 700; }
+    .inventory-password-dialog input { width: 100%; padding: 12px; border: 1px solid #b9cbd9; border-radius: 7px; font: inherit; }
+    .inventory-password-dialog input:focus { outline: 3px solid rgba(29, 120, 200, .2); border-color: #1d78c8; }
+    .inventory-password-dialog__error { min-height: 21px; margin: 8px 0 12px !important; color: #a32121 !important; font-size: 13px; }
+    .inventory-password-dialog__actions { display: flex; justify-content: flex-end; gap: 10px; }
+    .inventory-password-dialog button { padding: 10px 15px; border: 0; border-radius: 7px; font: inherit; font-weight: 700; cursor: pointer; }
+    .inventory-password-dialog__cancel { background: #eaf4fc; color: #082a56; }
+    .inventory-password-dialog__submit { background: #144a86; color: #fff; }
+  `;
+  document.head.append(style);
+
+  const dialog = document.createElement('dialog');
+  dialog.className = 'inventory-password-dialog';
+  dialog.setAttribute('aria-labelledby', 'inventory-password-title');
+  dialog.innerHTML = `
+    <form class="inventory-password-dialog__content" novalidate>
+      <h2 id="inventory-password-title">School Inventory access</h2>
+      <p>Enter the password to continue to School Inventory.</p>
+      <label for="inventory-password-input">Password</label>
+      <input id="inventory-password-input" name="password" type="password" autocomplete="current-password" required>
+      <p class="inventory-password-dialog__error" role="alert" aria-live="polite"></p>
+      <div class="inventory-password-dialog__actions">
+        <button class="inventory-password-dialog__cancel" type="button">Cancel</button>
+        <button class="inventory-password-dialog__submit" type="submit">Continue</button>
+      </div>
+    </form>
+  `;
+  document.body.append(dialog);
+
+  const form = dialog.querySelector('form');
+  const input = dialog.querySelector('input');
+  const error = dialog.querySelector('[role="alert"]');
+
+  inventoryLink.addEventListener('click', event => {
+    event.preventDefault();
+    error.textContent = '';
+    input.value = '';
+    dialog.showModal();
+    input.focus();
+  });
+
+  dialog.querySelector('.inventory-password-dialog__cancel').addEventListener('click', () => dialog.close());
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (input.value !== INVENTORY_PASSWORD) {
+      error.textContent = 'Incorrect password. Please try again.';
+      input.select();
+      return;
+    }
+    dialog.close();
+    window.location.assign(INVENTORY_URL);
+  });
+}
+
+// Register this prompt once the page markup is ready, independent of the
+// existing script's asynchronous calendar loading.
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializeInventoryPasswordPrompt, { once: true });
+} else {
+  initializeInventoryPasswordPrompt();
+}
+
+// Preserve all portal features already present on the live branch, including
+// the current calendar schedule and the other service password flows.
+fetch(PORTAL_SCRIPT_URL)
   .then(response => {
-    if (!response.ok) throw new Error('Unable to load the verified portal script.');
+    if (!response.ok) throw new Error('Unable to load the existing portal features.');
     return response.text();
   })
-  .then(source => {
-    const startToken = '  const calendarRows = [';
-    const endToken = '\n  ];\n\n  const dialog = document.createElement(\'dialog\');';
-    const start = source.indexOf(startToken);
-    const end = source.indexOf(endToken, start);
-    if (start < 0 || end < 0) throw new Error('Could not locate only the calendar data block.');
-
-    const replacement = `${startToken}\n${UPDATED_CALENDAR_ROWS.map(row => `    ${JSON.stringify(row)}`).join(',\n')}`;
-    source = source.slice(0, start) + replacement + source.slice(end);
-    source = source.replace('School Calendar 2024–2025', 'School Calendar 2026–2027');
-    new Function(source)();
-  })
-  .catch(error => console.error('The School Calendar could not be updated:', error));
+  .then(source => new Function(source)())
+  .catch(error => console.error('Existing portal features could not be initialized:', error));
