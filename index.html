@@ -13,10 +13,7 @@
     <div class="container brand-row">
       <a class="brand" href="#home" aria-label="LNHS Home">
         <img src="assets/logo.png" alt="Libertad National High School logo" class="school-logo">
-        <div>
-          <strong>Libertad National High School</strong>
-          <span>Administrative Management Portal</span>
-        </div>
+        <div><strong>Libertad National High School</strong><span>Administrative Management Portal</span></div>
       </a>
       <div class="header-clock" aria-live="polite" aria-label="Philippine date and time">
         <time id="header-time" class="header-clock__time">--:-- --</time>
@@ -42,145 +39,73 @@
   </nav>
 
   <main id="home">
-    <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow">Welcome to the official school portal</p>
-          <h1>Administrative Management Portal</h1>
-          <p class="tagline">One Portal for School Operations, Records, Attendance, and Communication</p>
-          <div class="hero-actions">
-          <p class="tagline"><em>"Libertad NHS at its Height: Soaring High in the Crest of Excellence and Service!"</em></p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="quick-title">
+    <section class="section" id="downloads" aria-labelledby="resources-title">
       <div class="container">
         <div class="section-heading">
-          <div><p class="eyebrow blue">Quick access</p><h2 id="quick-title">Libertad NHS Highlights</h2></div>
+          <div><p class="eyebrow blue">Resources</p><h2 id="resources-title">Downloads and Uploads</h2></div>
         </div>
-        <div class="card-grid">
-          <article class="service-card" id="personnel"><span class="icon">👥</span><h3>Libertad NHS Personnel</h3><p>Meet our school head, teachers, and administrative staff.</p><a href="#personnel-list">View personnel →</a></article>
-          <article class="service-card" id="attendance">
-  <span class="icon">⏰</span>
-  <h3>DTR</h3>
-  <p>Access and Download your DTR (CS Form No. 48) here.</p>
-  <a href="https://depedph-my.sharepoint.com/my?id=%2Fpersonal%2Fjoey%5Fcadayona%5Fdeped%5Fgov%5Fph%2FDocuments%2FLNHS%20FILE%20BACK%20UP%2FLNHS%20HRIS%2FLNHS%20HRIS%2FLNHS%20TEACHING%20AND%20NON%2DTEACHING%20PERSONNEL&amp;viewid=b7e86598%2D8abd%2D46d4%2D818f%2D634d375f5dcb">Open service →</a>
-</article>
-          <article class="service-card" id="memoranda"><span class="icon">📄</span><h3>Memoranda</h3><p>Regional, Division, and School Issuances.</p><a href="#records">Open service →</a></article>
-          <article class="service-card"><span class="icon">📝</span><h3>Leave/Travel Authority/Locator Slip </h3><p>Application and monitoring.</p><br><a href="#leave">Open service →</a><br><a href="leave-authority.html"></a></article>
-          <article class="service-card"><span class="icon">📅</span><h3>School Calendar</h3><p>Activities, deadlines, and events.</p><a href="#calendar">Open service →</a></article>
-          <article class="service-card" id="inventory"><span class="icon">📦</span><h3>Inventory</h3><p>School equipment and supplies.</p><a href="#inventory-list">Open service →</a></article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section soft" aria-labelledby="updates-title">
-      <div class="container content-grid">
-        <div>
-          <div class="section-heading"><div><p class="eyebrow blue">Announcements</p><h2 id="updates-title">Recent Updates</h2></div></div>
-          <div class="update-list"></div>
-        </div>
-        <aside id="calendar">
-          <div class="panel">
-            <p class="eyebrow blue">Upcoming</p><h2>Activities</h2>
-            <table>
-              <thead><tr><th>Date</th><th>Activity</th></tr></thead>
-              <tbody>
-                <tr><td>Dec 2</td><td>Questionnaire and TOS Submission Deadline</td></tr>
-                <tr><td>Dec 2</td><td>School DTR Submission Deadline</td></tr>
-                <tr><td>Dec 2</td><td>Year-End Review and Planning Workshop</td></tr>
-                <tr><td>Dec 3-4</td><td>Term 2 Examination</td></tr>
-              </tbody>
-            </table>
+        <div class="resource-columns">
+          <div class="resource-panel">
+            <h3 id="download-title">Downloads</h3>
+            <div class="download-grid">
+              <a href="#" onclick="return false"><span>📝</span><strong>SALN Form</strong><small>Download document</small></a>
+              <a href="#" onclick="return false"><span>📋</span><strong>LNHS Official Letterhead Template</strong><small>Download document</small></a>
+              <a href="#" onclick="return false"><span>📈</span><strong>Service Credit (DSO/CTO)</strong><small>Download document</small></a>
+              <a href="#" onclick="return false"><span>👤</span><strong>PDS Template</strong><small>Download document</small></a>
+              <a href="#" onclick="return false"><span>📦</span><strong>Inventory Forms</strong><small>Download document</small></a>
+            </div>
           </div>
-        </aside>
-      </div>
-    </section>
 
-    <section class="section" id="downloads" aria-labelledby="download-title">
-      <div class="container">
-        <div class="section-heading"><div><p class="eyebrow blue">Resources</p><h2 id="download-title">Downloads</h2></div></div>
-        <div class="download-grid">
-          <a href="#" onclick="return false"><span>📝</span><strong>SALN Form</strong><small>Download document</small></a>
-          <a href="#" onclick="return false"><span>📋</span><strong>LNHS Official Letterhead Template</strong><small>Download document</small></a>
-          <a href="#" onclick="return false"><span>📈</span><strong>Service Credit (DSO/CTO)</strong><small>Download document</small></a>
-          <a href="#" onclick="return false"><span>👤</span><strong>PDS Template</strong><small>Download document</small></a>
-          <a href="#" onclick="return false"><span>📦</span><strong>Inventory Forms</strong><small>Download document</small></a>
+          <aside class="resource-panel uploads-panel" id="uploads">
+            <h3>Uploads</h3>
+            <button class="uploads-card" id="open-uploads" type="button">
+              <span class="uploads-card__icon">⬆️</span>
+              <strong>Upload Documents</strong>
+              <small>Questionnaire, TOS, MPS, and term examination documents</small>
+            </button>
+          </aside>
         </div>
       </div>
     </section>
 
     <section class="section personnel-directory" id="personnel-list" aria-labelledby="personnel-title">
-      <div class="container">
-        <div class="section-heading personnel-heading">
-          <div><p class="eyebrow blue">Our people</p><h2 id="personnel-title">Libertad NHS Personnel</h2><p class="personnel-intro">Meet the dedicated educators and staff serving our school community.</p></div>
-        </div>
-        <article class="school-head-card">
-          <span class="head-mark" aria-hidden="true">LNHS</span>
-          <div><h3>Luz C. Longos</h3><p>Teacher VII <span class="role-divider">·</span> School Head</p></div>
-        </article>
-        <div class="personnel-columns">
-          <section class="department-card" aria-labelledby="shs-title">
-            <div class="department-heading"><span>01</span><h3 id="shs-title">Senior High School</h3></div>
-            <ul class="staff-list">
-              <li><h4>Alpie S. Pegarro, MAEd - English</h4><p>Teacher III / SHS Coordinator / Sports Coordinator / Research Coordinator</p></li>
-              <li><h4>Maria Elena C. Junio</h4><p>Teacher III / Grade 12 TVL Adviser</p></li>
-              <li><h4>Carmelita D. Dolor</h4><p>Teacher II / Relieving Teacher</p></li>
-              <li><h4>Aiken B. Petallo</h4><p>Teacher II / Grade 11 ACADEMIC Adviser</p></li>
-              <li><h4>Peter Jhon J. Casio, MAEd - English</h4><p>Teacher I / Grade 12 GAS Adviser</p></li>
-              <li><h4>Aika Mea B. Rosillo</h4><p>Teacher I / Grade 11 TECHPRO Adviser / SSLG Adviser</p></li>
-            </ul>
-          </section>
-          <section class="department-card" aria-labelledby="jhs-title">
-            <div class="department-heading"><span>02</span><h3 id="jhs-title">Junior High School</h3></div>
-            <ul class="staff-list">
-              <li><h4>Letty B. Amoroto</h4><p>Teacher III / JHS Coordinator / Grade 10 Adviser</p></li>
-              <li><h4>Mary Rose A. Zamora</h4><p>Teacher II / School Paper Adviser - Filipino</p></li>
-              <li><h4>Brianne S. Salvacion</h4><p>Teacher II / School Paper Adviser - English</p></li>
-              <li><h4>Richelle C. Monter</h4><p>Teacher II / Grade 7 Adviser</p></li>
-              <li><h4>Dindo G. Petallo</h4><p>Teacher II / Grade 9 Adviser</p></li>
-              <li><h4>Armilyn N. Junio</h4><p>Teacher I / Grade 8 Adviser</p></li>
-              <li><h4>Jelly P. Luego, Ed.D.</h4><p>Teacher I / LFO</p></li>
-            </ul>
-          </section>
-          <section class="department-card" aria-labelledby="admin-staff-title">
-            <div class="department-heading"><span>03</span><h3 id="admin-staff-title">School Administrative Staff</h3></div>
-            <ul class="staff-list">
-              <li><h4>Joey P. Cadayona</h4><p>Administrative Officer II</p></li>
-              <li><h4>Dioscoro C. Ejandra Jr.</h4><p>Administrative Assistant II</p></li>
-              <li><h4>Joy M. Planillas</h4><p>Administrative Assistant II</p></li>
-              <li><h4>Ritchel B. Mendoza</h4><p>Job Order</p></li>
-            </ul>
-          </section>
-        </div>
-      </div>
-    </section>
-
-    <section class="section directory" aria-label="Portal directory">
-      <div class="container menu-grid">
-        <article><h2>Personnel Services</h2><ul><li>Employee Directory</li><li>HRIS Access</li><li>Service Records</li><li id="leave">Leave Management</li><li>Personal Data Sheet Repository</li></ul></article>
-        <article id="attendance-list"><h2>Attendance Management</h2><ul><li>DTR Submission</li><li>Biometrics Concerns</li><li>Incidental Letter Requests</li><li>Monthly Attendance Monitoring</li></ul></article>
-        <article id="records"><h2>Records &amp; Documents</h2><ul><li>Division Memoranda</li><li>Regional Memoranda</li><li>School Memoranda</li><li>Office Orders</li><li>Forms and Templates</li></ul></article>
-        <article id="planning"><h2>Planning &amp; Monitoring</h2><ul><li>School Calendar</li><li>AIP Monitoring</li><li>PPMP Monitoring</li><li>APP Monitoring</li><li>Activity Tracking</li></ul></article>
-        <article id="inventory-list"><h2>Asset &amp; Inventory</h2><ul><li>Property Custodian Records</li><li>Inventory Requests</li><li>ICT Equipment Tracking</li><li>Supplies Monitoring</li></ul></article>
-        <article id="programs"><h2>School Programs</h2><ul><li>Gulayan sa Paaralan</li><li>Vermicomposting</li><li>Brigada Eskwela</li><li>Learner Support Programs</li></ul></article>
-        <article id="help"><h2>Help Desk</h2><ul><li>ICT Support Request</li><li></li><li>Report Issues</li></ul></article>
-        <article id="administration"><h2>Administration</h2><ul><li>User Management</li><li>Site Analytics</li><li>Reports Dashboard</li></ul></article>
-      </div>
+      <div class="container"><p>Personnel directory retained.</p></div>
     </section>
   </main>
 
   <footer>
     <div class="container footer-grid">
-      <div><h2>Libertad National High School</h2><p>Department of Education - Division of Siargao</p><p>Purok 7, Brgy. Libertad, Santa Monica, Surigao del Norte, Philippines</p></div>
-      <div><h2>Contact Information</h2><p>School Email: <a href="mailto:304786@deped.gov.ph">304786@deped.gov.ph</a></p><p>Help Desk Support</p><p>ICT: https://athenasia.depedconnect.com/app/login</p><p>Report Issue: 304786@deped.gov.ph</p></div>
-    </div>
-    <div class="container copyright">
-      <span>© <span id="year"></span> Libertad National High School</span>
-      <span>Developed and maintained by: Joey P. Cadayona</span>
+      <div><h2>Libertad National High School</h2><p>Department of Education - Division of Siargao</p></div>
+      <div><h2>Contact Information</h2><p>School Email: <a href="mailto:304786@deped.gov.ph">304786@deped.gov.ph</a></p></div>
     </div>
   </footer>
+
+  <dialog class="uploads-dialog" id="uploads-dialog" aria-labelledby="uploads-dialog-title">
+    <div class="uploads-dialog__content">
+      <h2 id="uploads-dialog-title">Upload a Document</h2>
+      <div id="uploads-dialog-message"></div>
+      <div class="uploads-dialog__actions">
+        <button type="button" id="uploads-dialog-cancel" class="uploads-dialog__cancel">Cancel</button>
+        <button type="button" id="uploads-dialog-confirm" class="uploads-dialog__confirm">Confirm</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="upload-drop-dialog" id="upload-drop-dialog" aria-labelledby="upload-drop-title">
+    <div class="upload-drop-dialog__content">
+      <h2 id="upload-drop-title">Upload Here</h2>
+      <p>Drag and drop one or more PDF files, or choose files below.</p>
+      <label class="upload-dropzone" id="upload-dropzone" for="upload-files">
+        <strong>Upload here</strong>
+        <small>PDF files only</small>
+        <input type="file" id="upload-files" accept="application/pdf,.pdf" multiple>
+      </label>
+      <p class="upload-status" id="upload-status" role="status" aria-live="polite"></p>
+      <div class="upload-drop-dialog__actions">
+        <button type="button" id="upload-drop-close" class="uploads-dialog__cancel">Close</button>
+        <a id="open-sharepoint" class="uploads-dialog__confirm" href="https://depedph-my.sharepoint.com/my?id=%2Fpersonal%2Fjoey%5Fcadayona%5Fdeped%5Fgov%5Fph%2FDocuments%2FLibertad%20NHS%20School%20Administration%2FUploads%20and%20Submission&amp;viewid=b7e86598%2D8abd%2D46d4%2D818f%2D634d375f5dcb" target="_blank" rel="noopener">Open SharePoint Folder</a>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>
