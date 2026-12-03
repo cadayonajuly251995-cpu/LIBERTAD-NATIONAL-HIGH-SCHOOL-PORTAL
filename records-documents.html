@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Submit approved Libertad NHS term examination documents.">
+  <title>Records &amp; Documents | Libertad National High School</title>
+  <style>
+    :root { color-scheme: light; font-family: Inter, "Segoe UI", Arial, sans-serif; color: #17324d; background: #f5f8fb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px 16px; }
+    main { width: min(680px, 100%); margin: 0 auto; padding: 30px; border: 1px solid #dde8ef; border-radius: 14px; background: #fff; box-shadow: 0 12px 32px rgba(8, 42, 86, .08); }
+    h1 { margin: 0 0 8px; color: #082a56; font-size: clamp(25px, 5vw, 34px); }
+    p { line-height: 1.6; }
+    .eyebrow { margin: 0 0 8px; color: #1d78c8; font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; }
+    .notice { margin: 22px 0; padding: 16px; border-left: 4px solid #d69a16; border-radius: 6px; background: #fff8e6; }
+    .notice strong { color: #6b4600; }
+    .format { padding: 16px; border-radius: 8px; background: #eaf4fc; }
+    .format code { color: #082a56; font-weight: 700; }
+    .dropzone { display: grid; min-height: 170px; margin: 20px 0 12px; padding: 22px; place-content: center; border: 2px dashed #8caec8; border-radius: 10px; background: #fbfdff; text-align: center; cursor: pointer; }
+    .dropzone:focus, .dropzone.is-dragging { outline: 3px solid rgba(29, 120, 200, .2); border-color: #1d78c8; background: #f1f8fe; }
+    .dropzone strong { color: #082a56; font-size: 18px; }
+    .dropzone span { margin-top: 8px; color: #647789; font-size: 14px; }
+    #file-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+    #file-list { margin: 12px 0; padding-left: 22px; }
+    #status { min-height: 24px; color: #a32121; font-size: 14px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+    .button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: 11px 16px; border: 0; border-radius: 7px; background: #144a86; color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+    .button.secondary { border: 1px solid #b9cbd9; background: #fff; color: #144a86; }
+    .button:focus-visible { outline: 3px solid #8fcdb0; outline-offset: 2px; }
+    .small { color: #647789; font-size: 13px; }
+    @media (max-width: 520px) { main { padding: 22px 18px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Libertad National High School</p>
+    <h1>Records &amp; Documents</h1>
+    <section id="reminder-step">
+      <div class="notice"><strong>Reminder:</strong> Only upload Questionnaire, TOS, MPS, Least Learned Competencies, and other term examination documents. Documents containing student information (e.g., grades and learner records) <strong>MUST NOT BE UPLOADED.</strong></div>
+      <button class="button" id="confirm-reminder" type="button">I understand — continue</button>
+    </section>
+
+    <section id="upload-step" hidden>
+      <div class="format">
+        <strong>File Format:</strong> Teacher’s Initials_Type of Document_Subject_Term<br>
+        Example: <code>JPC_TOS_English 8_Term 2</code><br>
+        All files must be submitted in PDF format.
+      </div>
+      <p><strong>Please drag your files here.</strong> You can also click the area to choose PDF files.</p>
+      <input id="file-input" type="file" accept="application/pdf,.pdf" multiple aria-label="Choose PDF files">
+      <label id="dropzone" class="dropzone" for="file-input" tabindex="0" role="button" aria-describedby="drop-help">
+        <strong>Drop PDF files here or browse</strong>
+        <span id="drop-help">PDF files only. Do not select documents containing student information.</span>
+      </label>
+      <p id="status" role="status" aria-live="polite"></p>
+      <ul id="file-list" aria-label="Selected PDF files"></ul>
+      <p class="small">Files are not transferred by this page. After selecting and checking your PDFs, open the SharePoint folder below and upload them there. You may need to sign in to your DepEd Microsoft account.</p>
+      <div class="actions">
+        <a class="button" id="sharepoint-link" href="https://depedph-my.sharepoint.com/my?id=%2Fpersonal%2Fjoey%5Fcadayona%5Fdeped%5Fgov%5Fph%2FDocuments%2FLibertad%20NHS%20School%20Administration%2FUploads%20and%20Submission&amp;viewid=b7e86598%2D8abd%2D46d4%2D818f%2D634d375f5dcb" target="_blank" rel="noopener noreferrer">Open SharePoint folder</a>
+        <button class="button secondary" id="back-button" type="button">Back</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const reminderStep = document.getElementById('reminder-step');
+      const uploadStep = document.getElementById('upload-step');
+      const input = document.getElementById('file-input');
+      const dropzone = document.getElementById('dropzone');
+      const fileList = document.getElementById('file-list');
+      const status = document.getElementById('status');
+      let selectedFiles = [];
+
+      document.getElementById('confirm-reminder').addEventListener('click', () => {
+        reminderStep.hidden = true;
+        uploadStep.hidden = false;
+        document.getElementById('dropzone').focus();
+      });
+
+      document.getElementById('back-button').addEventListener('click', () => {
+        uploadStep.hidden = true;
+        reminderStep.hidden = false;
+        document.getElementById('confirm-reminder').focus();
+      });
+
+      function isPdf(file) {
+        return file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+      }
+
+      function showFiles(files) {
+        const rejected = files.filter(file => !isPdf(file));
+        selectedFiles = files.filter(isPdf);
+        fileList.replaceChildren(...selectedFiles.map(file => {
+          const item = document.createElement('li');
+          item.textContent = `${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+          return item;
+        }));
+        status.textContent = rejected.length
+          ? `${rejected.length} non-PDF file(s) rejected. Only PDF files are allowed.`
+          : selectedFiles.length
+            ? `${selectedFiles.length} PDF file(s) selected. Review the list, then open SharePoint to upload them.`
+            : 'No files selected.';
+      }
+
+      input.addEventListener('change', () => showFiles(Array.from(input.files || [])));
+      dropzone.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          input.click();
+        }
+      });
+      ['dragenter', 'dragover'].forEach(type => dropzone.addEventListener(type, event => {
+        event.preventDefault();
+        dropzone.classList.add('is-dragging');
+      }));
+      ['dragleave', 'drop'].forEach(type => dropzone.addEventListener(type, event => {
+        event.preventDefault();
+        dropzone.classList.remove('is-dragging');
+      }));
+      dropzone.addEventListener('drop', event => showFiles(Array.from(event.dataTransfer?.files || [])));
+    })();
+  </script>
+</body>
+</html>
