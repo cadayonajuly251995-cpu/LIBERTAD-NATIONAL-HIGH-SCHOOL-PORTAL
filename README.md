@@ -2,6 +2,10 @@
 
 Editable, responsive static website for the Libertad National High School Administrative Management Portal.
 
+## Downloads
+
+The Downloads section opens its SharePoint resources directly without a password prompt. Other portal password gates remain unchanged.
+
 ## Publishing with GitHub Pages
 
 1. Open **Settings** → **Pages**.

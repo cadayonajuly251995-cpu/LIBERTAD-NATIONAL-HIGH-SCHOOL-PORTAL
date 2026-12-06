@@ -1,9 +1,8 @@
-// Add password gates for School Inventory and the requested resource downloads,
-// then load the portal's existing calendar, service dialogs, clock, and carousels.
+// Add the password gate for School Inventory only.
+// Load the portal's existing calendar, service dialogs, clock, and carousels.
 const PORTAL_SCRIPT_URL = 'https://raw.githubusercontent.com/cadayonajuly251995-cpu/LIBERTAD-NATIONAL-HIGH-SCHOOL-PORTAL/e4d59b9a9e3f10c1d1b4f7fa4b327336e1cac003/script.js';
 const INVENTORY_PASSWORD = '@LibertadNHS2026SI';
 const INVENTORY_URL = 'https://depedph-my.sharepoint.com/my?id=%2Fpersonal%2Fjoey%5Fcadayona%5Fdeped%5Fgov%5Fph%2FDocuments%2FLibertad%20NHS%20School%20Administration%2FSchool%20Inventory&viewid=b7e86598%2D8abd%2D46d4%2D818f%2D634d375f5dcb';
-const DOWNLOADS_PASSWORD = '@LibertadNHS2026SLSPI';
 const RESOURCE_URLS = {
   'SALN Form': 'https://depedph-my.sharepoint.com/my?id=%2Fpersonal%2Fjoey%5Fcadayona%5Fdeped%5Fgov%5Fph%2FDocuments%2FLibertad%20NHS%20School%20Administration%2FSALN%20Form&viewid=b7e86598%2D8abd%2D46d4%2D818f%2D634d375f5dcb',
   'LNHS Official Letterhead Template': 'https://depedph-my.sharepoint.com/my?id=%2Fpersonal%2Fjoey%5Fcadayona%5Fdeped%5Fgov%5Fph%2FDocuments%2FLibertad%20NHS%20School%20Administration%2FLNHS%20Official%20Letterhead%20Template&viewid=b7e86598%2D8abd%2D46d4%2D818f%2D634d375f5dcb',
@@ -38,14 +37,7 @@ function createPasswordDialog({ className, title, description, password, onSucce
   const error = dialog.querySelector('[role="alert"]');
   dialog.querySelector(`.${className}__cancel`).addEventListener('click', () => dialog.close());
   form.addEventListener('submit', event => {
-    event.preventDefault();
-    if (input.value !== password) {
-      error.textContent = 'Incorrect password. Please try again.';
-      input.select();
-      return;
-    }
-    dialog.close();
-    onSuccess();
+    event.preventEventDefault();
   });
 
   return {
@@ -63,19 +55,19 @@ function addPasswordDialogStyles() {
   const style = document.createElement('style');
   style.id = 'portal-password-dialog-styles';
   style.textContent = `
-    .inventory-password-dialog, .resource-password-dialog { width: min(420px, calc(100% - 32px)); padding: 0; border: 0; border-radius: 14px; color: #17324d; box-shadow: 0 20px 60px rgba(5, 28, 56, .3); }
-    .inventory-password-dialog::backdrop, .resource-password-dialog::backdrop { background: rgba(5, 28, 56, .68); backdrop-filter: blur(3px); }
-    .inventory-password-dialog__content, .resource-password-dialog__content { padding: 26px; }
-    .inventory-password-dialog h2, .resource-password-dialog h2 { margin: 0 0 8px; color: #082a56; font-size: 24px; }
-    .inventory-password-dialog p, .resource-password-dialog p { margin: 0 0 18px; color: #647789; line-height: 1.5; }
-    .inventory-password-dialog label, .resource-password-dialog label { display: block; margin-bottom: 7px; color: #17324d; font-size: 14px; font-weight: 700; }
-    .inventory-password-dialog input, .resource-password-dialog input { width: 100%; padding: 12px; border: 1px solid #b9cbd9; border-radius: 7px; font: inherit; }
-    .inventory-password-dialog input:focus, .resource-password-dialog input:focus { outline: 3px solid rgba(29, 120, 200, .2); border-color: #1d78c8; }
-    .inventory-password-dialog__error, .resource-password-dialog__error { min-height: 21px; margin: 8px 0 12px !important; color: #a32121 !important; font-size: 13px; }
-    .inventory-password-dialog__actions, .resource-password-dialog__actions { display: flex; justify-content: flex-end; gap: 10px; }
-    .inventory-password-dialog button, .resource-password-dialog button { padding: 10px 15px; border: 0; border-radius: 7px; font: inherit; font-weight: 700; cursor: pointer; }
-    .inventory-password-dialog__cancel, .resource-password-dialog__cancel { background: #eaf4fc; color: #082a56; }
-    .inventory-password-dialog__submit, .resource-password-dialog__submit { background: #144a86; color: #fff; }
+    .inventory-password-dialog { width: min(420px, calc(100% - 32px)); padding: 0; border: 0; border-radius: 14px; color: #17324d; box-shadow: 0 20px 60px rgba(5, 28, 56, .3); }
+    .inventory-password-dialog::backdrop { background: rgba(5, 28, 56, .68); backdrop-filter: blur(3px); }
+    .inventory-password-dialog__content { padding: 26px; }
+    .inventory-password-dialog h2 { margin: 0 0 8px; color: #082a56; font-size: 24px; }
+    .inventory-password-dialog p { margin: 0 0 18px; color: #647789; line-height: 1.5; }
+    .inventory-password-dialog label { display: block; margin-bottom: 7px; color: #17324d; font-size: 14px; font-weight: 700; }
+    .inventory-password-dialog input { width: 100%; padding: 12px; border: 1px solid #b9cbd9; border-radius: 7px; font: inherit; }
+    .inventory-password-dialog input:focus { outline: 3px solid rgba(29, 120, 200, .2); border-color: #1d78c8; }
+    .inventory-password-dialog__error { min-height: 21px; margin: 8px 0 12px !important; color: #a32121 !important; font-size: 13px; }
+    .inventory-password-dialog__actions { display: flex; justify-content: flex-end; gap: 10px; }
+    .inventory-password-dialog button { padding: 10px 15px; border: 0; border-radius: 7px; font: inherit; font-weight: 700; cursor: pointer; }
+    .inventory-password-dialog__cancel { background: #eaf4fc; color: #082a56; }
+    .inventory-password-dialog__submit { background: #144a86; color: #fff; }
   `;
   document.head.append(style);
 }
@@ -99,33 +91,22 @@ function initializeInventoryPasswordPrompt() {
   });
 }
 
-function initializeResourcePasswordPrompts() {
-  const links = document.querySelectorAll('.download-grid a');
-  if (!links.length) return;
-  addPasswordDialogStyles();
-
-  links.forEach(link => {
+function initializeDownloadLinks() {
+  document.querySelectorAll('.download-grid a').forEach(link => {
     const title = link.querySelector('strong')?.textContent.trim();
     const destination = RESOURCE_URLS[title];
     if (!destination) return;
 
-    const prompt = createPasswordDialog({
-      className: 'resource-password-dialog',
-      title: `${title} access`,
-      description: 'Enter the password to open this resource.',
-      password: DOWNLOADS_PASSWORD,
-      onSuccess: () => window.location.assign(destination)
-    });
     link.addEventListener('click', event => {
       event.preventDefault();
-      prompt.open();
+      window.location.assign(destination);
     });
   });
 }
 
 function initializePasswordGates() {
   initializeInventoryPasswordPrompt();
-  initializeResourcePasswordPrompts();
+  initializeDownloadLinks();
 }
 
 if (document.readyState === 'loading') {
