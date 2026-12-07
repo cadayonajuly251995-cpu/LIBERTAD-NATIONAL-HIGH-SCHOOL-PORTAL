@@ -49,8 +49,10 @@ function createPasswordDialog({ className, title, description, password, onSucce
       input.focus();
       return;
     }
+
+    // Wait until this dialog has fully closed before opening the next step.
+    dialog.addEventListener('close', onSuccess, { once: true });
     dialog.close();
-    onSuccess();
   });
 
   return {
@@ -148,12 +150,8 @@ function createPrivacyNoticeDialog(destination) {
 
   dialog.querySelector('.privacy-notice-dialog__cancel').addEventListener('click', () => dialog.close());
   dialog.querySelector('form').addEventListener('submit', event => {
-    event.preventEventDefault();
-  });
-
-  const checkbox = dialog.querySelector('input[type="checkbox"]');
-  dialog.querySelector('form').addEventListener('submit', event => {
     event.preventDefault();
+    const checkbox = dialog.querySelector('input[type="checkbox"]');
     if (!checkbox.checked) return;
     dialog.close();
     window.location.assign(destination);
@@ -189,7 +187,7 @@ function initializeDownloadLinks() {
     if (!destination) return;
 
     link.addEventListener('click', event => {
-      event.preventEventDefault();
+      event.preventDefault();
       window.location.assign(destination);
     });
   });
