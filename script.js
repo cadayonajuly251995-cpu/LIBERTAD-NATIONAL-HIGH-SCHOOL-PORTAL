@@ -50,9 +50,10 @@ function createPasswordDialog({ className, title, description, password, onSucce
       return;
     }
 
-    // Wait until this dialog has fully closed before opening the next step.
-    dialog.addEventListener('close', onSuccess, { once: true });
+    // Close the password prompt first, then open the notice in a later task
+    // so the browser can render the transition between the two dialogs.
     dialog.close();
+    window.setTimeout(onSuccess, 100);
   });
 
   return {
