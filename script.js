@@ -1,8 +1,7 @@
-// Add the password gate and privacy notice for DTR and File 201 documents.
+// Add the privacy notice for DTR and File 201 documents.
 // Load the portal's existing calendar, service dialogs, clock, and carousels.
 const PORTAL_SCRIPT_URL = 'https://raw.githubusercontent.com/cadayonajuly251995-cpu/LIBERTAD-NATIONAL-HIGH-SCHOOL-PORTAL/e4d59b9a9e3f10c1d1b4f7fa4b327336e1cac003/script.js';
 const INVENTORY_PASSWORD = '@LibertadNHS2026SI';
-const DTR_PASSWORD = '@LibertadNHS2026';
 const INVENTORY_URL = 'https://depedph-my.sharepoint.com/my?id=%2Fpersonal%2Fjoey%5Fcadayona%5Fdeped%5Fgov%5Fph%2FDocuments%2FLibertad%20NHS%20School%20Administration%2FSchool%20Inventory&viewid=b7e86598%2D8abd%2D46d4%2D818f%2D634d375f5dcb';
 const RESOURCE_URLS = {
   'SALN Form': 'https://depedph-my.sharepoint.com/my?id=%2Fpersonal%2Fjoey%5Fcadayona%5Fdeped%5Fgov%5Fph%2FDocuments%2FLibertad%20NHS%20School%20Administration%2FSALN%20Form&viewid=b7e86598%2D8abd%2D46d4%2D818f%2D634d375f5dcb',
@@ -49,11 +48,8 @@ function createPasswordDialog({ className, title, description, password, onSucce
       input.focus();
       return;
     }
-
-    // Close the password prompt first, then open the notice in a later task
-    // so the browser can render the transition between the two dialogs.
     dialog.close();
-    window.setTimeout(onSuccess, 100);
+    onSuccess();
   });
 
   return {
@@ -71,19 +67,19 @@ function addPasswordDialogStyles() {
   const style = document.createElement('style');
   style.id = 'portal-password-dialog-styles';
   style.textContent = `
-    .portal-password-dialog, .inventory-password-dialog { width: min(420px, calc(100% - 32px)); padding: 0; border: 0; border-radius: 14px; color: #17324d; box-shadow: 0 20px 60px rgba(5, 28, 56, .3); }
-    .portal-password-dialog::backdrop, .inventory-password-dialog::backdrop, .privacy-notice-dialog::backdrop { background: rgba(5, 28, 56, .68); backdrop-filter: blur(3px); }
-    .portal-password-dialog__content, .inventory-password-dialog__content { padding: 26px; }
-    .portal-password-dialog h2, .inventory-password-dialog h2 { margin: 0 0 8px; color: #082a56; font-size: 24px; }
-    .portal-password-dialog p, .inventory-password-dialog p { margin: 0 0 18px; color: #647789; line-height: 1.5; }
-    .portal-password-dialog label, .inventory-password-dialog label { display: block; margin-bottom: 7px; color: #17324d; font-size: 14px; font-weight: 700; }
-    .portal-password-dialog input, .inventory-password-dialog input { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #b9cbd9; border-radius: 7px; font: inherit; }
-    .portal-password-dialog input:focus, .inventory-password-dialog input:focus { outline: 3px solid rgba(29, 120, 200, .2); border-color: #1d78c8; }
-    .portal-password-dialog__error, .inventory-password-dialog__error { min-height: 21px; margin: 8px 0 12px !important; color: #a32121 !important; font-size: 13px; }
-    .portal-password-dialog__actions, .inventory-password-dialog__actions, .privacy-notice-dialog__actions { display: flex; justify-content: flex-end; gap: 10px; }
-    .portal-password-dialog button, .inventory-password-dialog button, .privacy-notice-dialog button { padding: 10px 15px; border: 0; border-radius: 7px; font: inherit; font-weight: 700; cursor: pointer; }
-    .portal-password-dialog__cancel, .inventory-password-dialog__cancel, .privacy-notice-dialog__cancel { background: #eaf4fc; color: #082a56; }
-    .portal-password-dialog__submit, .inventory-password-dialog__submit, .privacy-notice-dialog__continue { background: #144a86; color: #fff; }
+    .inventory-password-dialog { width: min(420px, calc(100% - 32px)); padding: 0; border: 0; border-radius: 14px; color: #17324d; box-shadow: 0 20px 60px rgba(5, 28, 56, .3); }
+    .inventory-password-dialog::backdrop, .privacy-notice-dialog::backdrop { background: rgba(5, 28, 56, .68); backdrop-filter: blur(3px); }
+    .inventory-password-dialog__content { padding: 26px; }
+    .inventory-password-dialog h2 { margin: 0 0 8px; color: #082a56; font-size: 24px; }
+    .inventory-password-dialog p { margin: 0 0 18px; color: #647789; line-height: 1.5; }
+    .inventory-password-dialog label { display: block; margin-bottom: 7px; color: #17324d; font-size: 14px; font-weight: 700; }
+    .inventory-password-dialog input { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #b9cbd9; border-radius: 7px; font: inherit; }
+    .inventory-password-dialog input:focus { outline: 3px solid rgba(29, 120, 200, .2); border-color: #1d78c8; }
+    .inventory-password-dialog__error { min-height: 21px; margin: 8px 0 12px !important; color: #a32121 !important; font-size: 13px; }
+    .inventory-password-dialog__actions, .privacy-notice-dialog__actions { display: flex; justify-content: flex-end; gap: 10px; }
+    .inventory-password-dialog button, .privacy-notice-dialog button { padding: 10px 15px; border: 0; border-radius: 7px; font: inherit; font-weight: 700; cursor: pointer; }
+    .inventory-password-dialog__cancel, .privacy-notice-dialog__cancel { background: #eaf4fc; color: #082a56; }
+    .inventory-password-dialog__submit, .privacy-notice-dialog__continue { background: #144a86; color: #fff; }
     .privacy-notice-dialog { width: min(720px, calc(100% - 32px)); max-height: min(85vh, 760px); padding: 0; border: 0; border-radius: 14px; color: #17324d; box-shadow: 0 20px 60px rgba(5, 28, 56, .3); }
     .privacy-notice-dialog__content { display: flex; max-height: min(85vh, 760px); flex-direction: column; }
     .privacy-notice-dialog__body { overflow-y: auto; padding: 26px 26px 8px; }
@@ -114,7 +110,7 @@ function initializeInventoryPasswordPrompt() {
     onSuccess: () => window.location.assign(INVENTORY_URL)
   });
   inventoryLink.addEventListener('click', event => {
-    event.preventDefault();
+    event.preventEventDefault();
     prompt.open();
   });
 }
@@ -151,8 +147,12 @@ function createPrivacyNoticeDialog(destination) {
 
   dialog.querySelector('.privacy-notice-dialog__cancel').addEventListener('click', () => dialog.close());
   dialog.querySelector('form').addEventListener('submit', event => {
+    event.preventEventDefault();
+  });
+
+  const checkbox = dialog.querySelector('input[type="checkbox"]');
+  dialog.querySelector('form').addEventListener('submit', event => {
     event.preventDefault();
-    const checkbox = dialog.querySelector('input[type="checkbox"]');
     if (!checkbox.checked) return;
     dialog.close();
     window.location.assign(destination);
@@ -167,17 +167,10 @@ function initializeDtrPrivacyNotice() {
   addPasswordDialogStyles();
   const destination = dtrLink.href;
   const notice = createPrivacyNoticeDialog(destination);
-  const prompt = createPasswordDialog({
-    className: 'portal-password-dialog',
-    title: 'DTR & 201 Documents access',
-    description: 'Enter the password to continue to DTR and 201 documents.',
-    password: DTR_PASSWORD,
-    onSuccess: () => notice.showModal()
-  });
 
   dtrLink.addEventListener('click', event => {
     event.preventDefault();
-    prompt.open();
+    notice.showModal();
   });
 }
 
