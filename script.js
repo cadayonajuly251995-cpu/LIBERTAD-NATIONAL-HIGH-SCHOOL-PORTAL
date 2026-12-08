@@ -29,7 +29,21 @@ function addDtrPrivacyStyles() {
   document.head.append(style);
 }
 
+function ensureDtrAccessSection() {
+  if (document.getElementById('attendance')) return;
 
+  const main = document.querySelector('main');
+  if (!main) return;
+
+ const section = document.createElement('section');
+  section.id = 'attendance';
+  section.className = 'section';
+  section.setAttribute('aria-labelledby', 'dtr-access-title');
+  section.innerHTML = `
+
+  `;
+  main.append(section);
+}
 }
 
 function createDtrPrivacyDialog() {
