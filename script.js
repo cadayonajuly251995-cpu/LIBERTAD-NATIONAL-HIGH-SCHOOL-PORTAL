@@ -50,7 +50,6 @@ function ensureDtrAccessSection() {
   `;
   main.append(section);
 }
-}
 
 function createDtrPrivacyDialog() {
   const dialog = document.createElement('dialog');
