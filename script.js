@@ -45,7 +45,7 @@ function ensureDtrAccessSection() {
         <div><p class="eyebrow blue">Attendance Management</p><h2 id="dtr-access-title">DTR and 201 Documents</h2></div>
       </div>
       <p>Access your Daily Time Record and authorized personnel records through the secure personnel file repository.</p>
-      <a class="button primary" href="${DTR_PERSONNEL_URL}">Open DTR and 201 Documents →</a>
+      <a class="button primary" href="${}">Open DTR and 201 Documents →</a>
     </div>
   `;
   main.append(section);
